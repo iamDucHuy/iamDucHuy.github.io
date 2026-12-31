@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VinUni Datathon 2026 | Nguyễn Đức Huy</title>
+<meta name="description" content="Mùa vụ, khuyến mãi, phân nhóm khách hàng và mô hình doanh thu theo ngày cho một công ty thời trang trực tuyến mô phỏng.">
+<meta property="og:title" content="VinUni Datathon 2026 | Nguyễn Đức Huy">
+<meta property="og:description" content="Mùa vụ, khuyến mãi, phân nhóm khách hàng và mô hình doanh thu theo ngày cho một công ty thời trang trực tuyến mô phỏng.">
+<meta property="og:type" content="website">
+<link rel="alternate" hreflang="en" href="../../projects/datathon.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'%3E%3Cpath fill='%230B5F6B' d='M0 0h4v4H0z'/%3E%3Cpath fill='%23E9B777' d='M2 2h2v2H2z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/fonts.css">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Chuyển đến nội dung</a>
+<header class="wrap top"><a class="name" href="../index.html">Nguyễn Đức Huy</a>
+<div class="right"><nav aria-label="Điều hướng chính"><a href="../index.html#projects">Dự án</a><a href="../index.html#skills">Kỹ năng</a><a href="../index.html#about">Giới thiệu</a><a href="../../assets/Nguyen-Duc-Huy-CV-VI.pdf">CV (PDF)</a></nav><div class="lang" role="group" aria-label="Ngôn ngữ"><a href="../../projects/datathon.html" lang="en" hreflang="en" data-lang title="English">EN</a><span aria-current="true">VI</span></div></div></header>
+<div class="backbar"><div class="wrap"><a class="back" href="../index.html#projects" data-back><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg><span>Quay lại</span></a></div></div>
+<main id="main">
+
+<div class="wrap case"><h1>VinUni Datathon 2026: thời trang trực tuyến</h1><p class="lead">Đội ba người, mười năm dữ liệu bán hàng mô phỏng của một công ty thời trang trực tuyến Việt Nam. Bài toán: tìm yếu tố ảnh hưởng đến doanh thu, rồi mô hình hóa theo từng ngày.</p></div>
+<div class="band white"><div class="wrap text">
+<section><h2>Dữ liệu</h2><div><p>Mười bốn tệp liên kết từ tháng 7/2012 đến tháng 12/2022, gồm 646.945 đơn hàng, 121.930 khách hàng, lượng truy cập web, tồn kho, trả hàng và khuyến mãi. Ban tổ chức mô phỏng công ty này, nên số liệu không phản ánh doanh nghiệp thật.</p></div></section>
+<section><h2>Doanh số lặp lại theo mùa mỗi năm</h2><div><p>Tháng 4 đến tháng 6 là mùa cao điểm, gấp 1,3 đến 1,8 lần trung bình năm. Tháng 11 đến tháng 1 là mùa thấp điểm, thường chỉ 0,4 đến 0,7 lần.</p>
+<figure class="quilt nums" style="margin-top:1.5rem"><table aria-label="Chỉ số doanh thu theo tháng và năm"></table><div class="key"><span>Dưới trung bình</span><i></i><span>Trên trung bình</span></div></figure></div></section>
+<section><h2>Khuyến mãi đi kèm đơn nhỏ hơn</h2><div><p>Đơn có khuyến mãi trung bình 18.895 VND, so với 27.565 VND khi không có. Mức này thấp hơn 31% dù số sản phẩm gần như nhau. Đề xuất của đội là thay giảm giá đại trà bằng ưu đãi yêu cầu giá trị đơn tối thiểu.</p></div></section>
+<section><h2>Ít khách quay lại</h2><div><p>Chỉ 1% đến 6% khách mua lại trong tháng kế tiếp. Với khách có quay lại, khoảng cách thường là 144 ngày. Vì vậy đội đề xuất liên hệ khách vào khoảng ngày thứ 120, trước khi qua mốc đó.</p>
+<div class="scroll"><table class="plain"><caption>Nhóm khách hàng theo lần mua gần nhất, tần suất và chi tiêu</caption><thead><tr><th>Nhóm</th><th class="n">Tỷ lệ khách hàng</th></tr></thead><tbody><tr><td>Khách tốt nhất</td><td class="n">30,8%</td></tr><tr><td>Trung thành</td><td class="n">16,7%</td></tr><tr><td>Cần quan tâm</td><td class="n">16,5%</td></tr><tr><td>Có nguy cơ rời bỏ</td><td class="n">36,0%</td></tr></tbody></table></div>
+<p>Trung bình, một khách thuộc nhóm tốt nhất chi tiêu gấp khoảng 16 lần một khách có nguy cơ rời bỏ.</p></div></section>
+<section><h2>Mô hình doanh thu</h2><div><p>Mô hình LightGBM học từ doanh thu quá khứ, yếu tố lịch, lượng truy cập web, khuyến mãi và tồn kho. Giai đoạn kiểm tra luôn nằm sau giai đoạn huấn luyện.</p>
+<div class="scroll"><table class="plain"><caption>Kết quả trung bình qua các giai đoạn kiểm tra</caption><thead><tr><th>Phiên bản</th><th class="n">Số giai đoạn kiểm tra</th><th class="n">R²</th></tr></thead><tbody><tr><td>Mô hình đầu, không có dữ liệu đơn hàng</td><td class="n">5</td><td class="n">0,63</td></tr><tr><td>Mô hình cuối, có dữ liệu đơn hàng</td><td class="n">3</td><td class="n">0,91</td></tr></tbody></table></div></div></section>
+<section><h2>Con số 0,91 nói lên điều gì</h2><div><p>Mô hình cuối dùng số đơn hàng của chính ngày đó. Vì vậy, mô hình phù hợp để ước tính doanh thu hôm nay trước khi chốt sổ, còn gọi là nowcasting. Hai phiên bản cũng được kiểm tra trên các giai đoạn khác nhau, nên không thể so sánh trực tiếp điểm số.</p><p>Đây không phải dự báo dài hạn. Với năm 2023 và 2024, số đơn hàng chưa có nên dự báo gần như đi ngang. Một mô hình dự báo đúng nghĩa cần chỉ dùng thông tin biết trước, và được kiểm tra trên cùng khoảng 18 tháng.</p></div></section>
+</div></div><div class="wrap next"><a href="../index.html#projects">Tất cả dự án</a><a href="pnj.html">Tiếp theo: Phân tích nhân sự PNJ</a></div>
+</main>
+<footer class="foot"><div class="wrap"><h2>Liên hệ</h2><ul><li><a href="tel:+84388680857">0388 680 857</a></li><li><a href="mailto:ndhuy1807@gmail.com">ndhuy1807@gmail.com</a></li><li><a href="https://www.linkedin.com/in/duchuy1807/">LinkedIn</a></li><li><a href="https://github.com/iamDucHuy">GitHub</a></li></ul></div></footer>
+<script src="../../assets/quilt.js"></script><script src="../../assets/nav.js"></script>
+</body>
+</html>

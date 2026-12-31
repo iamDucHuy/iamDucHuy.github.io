@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard khảo sát nhân sự (dữ liệu giả lập) | Nguyễn Đức Huy</title>
+<meta name="robots" content="noindex">
+<script src="../../assets/vendor/chart.umd.js"></script>
+<script src="../../assets/vendor/chartjs-plugin-datalabels.min.js"></script>
+<link rel="stylesheet" href="../../assets/fonts.css">
+<style>
+:root {
+  --bg: #F0F4FA;
+  --panel: #FFFFFF;
+  --ink: #0D1F3C;
+  --muted: #5A6A84;
+  --burg: #1A3A6B;
+  --burg2: #1F4A89;
+  --gold: #C8950A;
+  --gold-soft: #E6B800;
+  --slate: #8FA3C0;
+  --line: #D0DCF0;
+  --green: #1A7A4A;
+  --red: #C0463B;
+  --shadow: 0 6px 22px rgba(10,30,70,.09);
+  --shadow-lg: 0 10px 30px rgba(10,30,70,.14);
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  background-image: radial-gradient(circle at 12% -8%, rgba(200, 149, 10, .07), transparent 40%),
+                    radial-gradient(circle at 92% 4%, rgba(26, 58, 107, .07), transparent 36%);
+  background-attachment: fixed;
+  line-height: 1.5;
+}
+.wrap {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px 24px 70px;
+}
+
+/* Masthead */
+.mast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 20px;
+  margin-bottom: 20px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.logo {
+  font-family: "Bricolage Grotesque Variable", sans-serif;
+  font-weight: 800;
+  font-size: 44px;
+  letter-spacing: .5px;
+  color: var(--burg);
+  line-height: .9;
+}
+.logo span { color: var(--gold); }
+.mast h1 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+  color: var(--muted);
+  letter-spacing: .3px;
+  max-width: 600px;
+}
+.tot {
+  text-align: right;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+}
+.tot .num-wrap {
+  display: flex;
+  flex-direction: column;
+}
+.tot .num {
+  font-family: "Bricolage Grotesque Variable", sans-serif;
+  font-weight: 800;
+  font-size: 34px;
+  color: var(--burg);
+  line-height: 1;
+}
+.tot .lbl {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* Layout */
+.layout {
+  display: flex;
+  gap: 24px;
+  margin-top: 20px;
+}
+@media (max-width: 1024px) {
+  .layout {
+    flex-direction: column;
+  }
+}
+
+/* Sidebar for Filters */
+.sidebar {
+  width: 310px;
+  flex-shrink: 0;
+  align-self: flex-start;
+  position: sticky;
+  top: 20px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  max-height: calc(100vh - 40px);
+  display: flex;
+  flex-direction: column;
+}
+@media (max-width: 1024px) {
+  .sidebar {
+    width: 100%;
+    position: relative;
+    top: 0;
+    max-height: none;
+  }
+}
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1.5px solid var(--line);
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+}
+.sidebar-header h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--burg);
+}
+.btn-reset {
+  background: rgba(26, 58, 107, 0.08);
+  border: 1px solid rgba(26, 58, 107, 0.15);
+  color: var(--burg);
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.btn-reset:hover {
+  background: var(--burg);
+  color: #fff;
+  border-color: var(--burg);
+}
+.sidebar-scroll {
+  overflow-y: auto;
+  flex-grow: 1;
+  padding-right: 4px;
+}
+/* Custom scrollbar for sidebar */
+.sidebar-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 99px;
+}
+.sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--slate);
+}
+
+/* Filter Group styling */
+.filter-group {
+  margin-bottom: 20px;
+}
+.filter-group-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 10px;
+  letter-spacing: 0.3px;
+  border-left: 3px solid var(--gold);
+  padding-left: 8px;
+}
+.filter-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.filter-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.15s;
+}
+.filter-checkbox:hover {
+  color: var(--ink);
+}
+.filter-checkbox input {
+  display: none;
+}
+.custom-chk {
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+  display: inline-block;
+  position: relative;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.filter-checkbox input:checked + .custom-chk {
+  background: var(--burg);
+  border-color: var(--burg);
+}
+.filter-checkbox input:checked + .custom-chk::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 5px;
+  height: 9px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.filter-checkbox input:checked ~ span {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Advanced filters collapsible */
+.filter-advanced {
+  border-top: 1px dashed var(--line);
+  padding-top: 16px;
+  margin-top: 16px;
+}
+.filter-advanced summary {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  margin-bottom: 14px;
+}
+.filter-advanced summary:hover {
+  color: var(--gold);
+}
+
+/* Main panel content */
+.main-content {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Subbar */
+.subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 12px 18px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+.cats {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.cat {
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 8px;
+  transition: .15s;
+}
+.cat:hover {
+  color: var(--ink);
+  background: rgba(26,58,107,.08);
+}
+.cat.active {
+  color: var(--burg);
+  background: rgba(26,58,107,.10);
+}
+.cmp {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+  user-select: none;
+  cursor: pointer;
+}
+.tog {
+  width: 42px;
+  height: 23px;
+  border-radius: 999px;
+  background: var(--line);
+  position: relative;
+  transition: .2s;
+  flex: none;
+}
+.tog::after {
+  content: "";
+  position: absolute;
+  top: 2.5px;
+  left: 2.5px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,.2);
+  transition: .2s;
+}
+.cmp.on .tog {
+  background: var(--gold);
+}
+.cmp.on .tog::after {
+  left: 21.5px;
+}
+
+/* Active tags bar */
+.active-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+  align-items: center;
+}
+.active-tags-lbl {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-right: 4px;
+}
+.tag-pill {
+  background: rgba(26,58,107,0.08);
+  border: 1px solid rgba(26,58,107,0.18);
+  color: var(--burg2);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 99px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tag-pill button {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-weight: bold;
+  padding: 0;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+}
+.tag-pill button:hover {
+  color: var(--burg);
+}
+
+/* Banner for dynamic feedback */
+.banner {
+  background: linear-gradient(100deg, var(--burg), var(--burg2));
+  color: #fff;
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow);
+  animation: rise .4s ease both;
+}
+.banner .big {
+  font-family: "Bricolage Grotesque Variable", sans-serif;
+  font-weight: 800;
+  font-size: 20px;
+}
+.banner .meta {
+  font-size: 13.5px;
+  opacity: .92;
+}
+.banner .pill {
+  margin-left: auto;
+  background: rgba(255,255,255,.16);
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.smallwarn {
+  font-size: 12px;
+  color: #fff;
+  background: var(--red);
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
+
+/* Grid of Chart Cards */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+@media (max-width: 768px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .logo {
+    font-size: 34px;
+  }
+}
+
+/* Chart Card */
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 20px 20px 14px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  animation: rise .4s ease both;
+  position: relative;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.card-title-area {
+  flex-grow: 1;
+}
+.card h3 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.4;
+}
+.card .sub {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.card .sub b {
+  color: var(--burg);
+}
+.tag {
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+/* Segment control for chart type toggle */
+.chart-toggle-control {
+  display: inline-flex;
+  background: rgba(0, 0, 0, 0.04);
+  padding: 2px;
+  border-radius: 8px;
+  border: none;
+  flex-shrink: 0;
+}
+.chart-toggle-control button {
+  background: transparent;
+  border: none;
+  padding: 4px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--muted);
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.chart-toggle-control button.active {
+  background: #fff;
+  color: var(--burg);
+  box-shadow: 0 1px 3px rgba(0,0,0,.1);
+}
+
+/* Canvas Viewport */
+.cv {
+  position: relative;
+  width: 100%;
+  margin-top: 14px;
+}
+
+/* Mobile Toggle Sidebar Button */
+.toggle-sidebar-btn {
+  display: none;
+  background: var(--burg);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 12px 18px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: var(--shadow);
+  margin-bottom: 12px;
+  width: 100%;
+}
+.toggle-sidebar-btn:hover {
+  background: var(--burg2);
+}
+@media (max-width: 1024px) {
+  .toggle-sidebar-btn {
+    display: flex;
+  }
+  .sidebar-scroll {
+    display: none;
+  }
+  .sidebar-scroll.show {
+    display: block;
+    margin-top: 16px;
+  }
+}
+
+/* Footer */
+.foot {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 38px;
+  line-height: 1.6;
+}
+</style>
+<style>.demo{position:sticky;top:0;z-index:20;background:#10272B;color:#fff;padding:.5rem 24px;font-size:15px;display:flex;align-items:center;gap:.4rem 1.6rem;flex-wrap:wrap}
+.dnote{margin:0;padding:.7rem 24px;font-size:15px;background:#FFF3DC;color:#10272B}.demo a{color:#fff}.demo .back{display:inline-flex;align-items:center;gap:.6rem;min-height:2.75rem;font-weight:500;text-decoration:none}.demo .back:hover{color:#F3B24F}
+.demo .lang{margin-left:auto;display:inline-flex;border:1.5px solid #fff;border-radius:4px;overflow:hidden;font-weight:500}.demo .lang>*{padding:.35rem .75rem;text-decoration:none}.demo .lang [aria-current]{background:#fff;color:#10272B}
+.demo :focus-visible{outline:3px solid #F3B24F;outline-offset:2px}.sidebar{top:88px!important;max-height:calc(100vh - 108px)!important}@media(max-width:1024px){.sidebar{top:0!important;max-height:none!important}}</style>
+</head>
+<body>
+<div class="demo"><a class="back" href="../projects/pnj.html" data-back><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg><span>Quay lại</span></a><div class="lang" role="group" aria-label="Ngôn ngữ"><a href="../../demo/workforce-dashboard.html" lang="en" data-lang title="English">EN</a><span aria-current="true">VI</span></div></div><p class="dnote">Mọi phản hồi ở đây đều là dữ liệu giả lập. Dữ liệu khảo sát thật được giữ kín.</p>
+<div class="wrap">
+  <div class="mast">
+    <div class="brand">
+      <div><strong style="font-size:24px;color:var(--burg)">Khảo sát nhân sự bán lẻ</strong><h1>Dashboard dùng thử với dữ liệu giả lập</h1></div>
+    </div>
+    <div class="tot">
+      <div class="num-wrap">
+        <div class="num" id="totNum">120</div>
+        <div class="lbl">Mẫu lọc được</div>
+      </div>
+      <div style="border-left:1px solid var(--line); height:32px; width:1px;"></div>
+      <div class="num-wrap" style="text-align:left;">
+        <div class="num" style="color:var(--muted); font-size:24px;">120</div>
+        <div class="lbl">Tổng số mẫu</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note" style="font-size:12.5px;color:var(--muted);margin:0px 0 16px;line-height:1.6;border-left:3px solid var(--gold-soft);padding:6px 0 6px 12px">
+    Mọi tỷ lệ tính trên số người trong nhóm đang chọn (n hiển thị ở mỗi biểu đồ). Câu hỏi nhiều lựa chọn: % = tỷ lệ người trong nhóm có chọn phương án đó (tổng có thể vượt 100%). Nhóm nhỏ (n&lt;15) chỉ mang tính tham khảo.
+  </div>
+
+    <button class="toggle-sidebar-btn" onclick="toggleSidebar()">
+    <span>🔍 Bộ lọc dữ liệu</span>
+    <span id="activeFilterCount" style="background:#fff; color:var(--burg); border-radius:50%; width:20px; height:20px; display:inline-flex; align-items:center; justify-content:center; font-size:11px;">0</span>
+  </button>
+
+  <div class="layout">
+        <div class="sidebar">
+      <div class="sidebar-header">
+        <h2>Bộ lọc dữ liệu</h2>
+        <button class="btn-reset" onclick="resetFilters()">Đặt lại</button>
+      </div>
+      <div class="sidebar-scroll" id="sidebarContent">
+                <div class="filter-group">
+          <div class="filter-group-title">Giới tính</div>
+          <div class="filter-options">
+            <label class="filter-checkbox">
+              <input type="checkbox" data-filter="gender" value="Nam" onchange="toggleFilter(this)">
+              <span class="custom-chk"></span> Nam
+            </label>
+            <label class="filter-checkbox">
+              <input type="checkbox" data-filter="gender" value="Nữ" onchange="toggleFilter(this)">
+              <span class="custom-chk"></span> Nữ
+            </label>
+          </div>
+        </div>
+        
+                <div class="filter-group">
+          <div class="filter-group-title">Nhóm tuổi</div>
+          <div class="filter-options">
+            <label class="filter-checkbox">
+              <input type="checkbox" data-filter="age" value="Dưới 22 tuổi" onchange="toggleFilter(this)">
+              <span class="custom-chk"></span> Dưới 22 tuổi
+            </label>
+            <label class="filter-checkbox">
+              <input type="checkbox" data-filter="age" value="Từ 22 -25 tuổi" onchange="toggleFilter(this)">
+              <span class="custom-chk"></span> Từ 22 - 25 tuổi
+            </label>
+            <label class="filter-checkbox">
+              <input type="checkbox" data-filter="age" value="Từ 26 - 30 tuổi" onchange="toggleFilter(this)">
+              <span class="custom-chk"></span> Từ 26 - 30 tuổi
+            </label>
+            <label class="filter-checkbox">
+              <input type="checkbox" data-filter="age" value="Trên 30 tuổi" onchange="toggleFilter(this)">
+              <span class="custom-chk"></span> Trên 30 tuổi
+            </label>
+          </div>
+        </div>
+
+                <div class="filter-group">
+          <div class="filter-group-title">Hôn nhân</div>
+          <div class="filter-options">
+            <label class="filter-checkbox">
+              <input type="checkbox" data-filter="marital_status_custom" value="Chưa có gia đình" onchange="toggleFilter(this)">
+              <span class="custom-chk"></span> Chưa có gia đình
+            </label>
+            <label class="filter-checkbox">
+              <input type="checkbox" data-filter="marital_status_custom" value="Có gia đình" onchange="toggleFilter(this)">
+              <span class="custom-chk"></span> Có gia đình
+            </label>
+          </div>
+        </div>
+
+                <div class="filter-group">
+          <div class="filter-group-title">Con cái</div>
+          <div class="filter-options">
+            <label class="filter-checkbox">
+              <input type="checkbox" data-filter="has_children_custom" value="Chưa có con" onchange="toggleFilter(this)">
+              <span class="custom-chk"></span> Chưa có con
+            </label>
+            <label class="filter-checkbox">
+              <input type="checkbox" data-filter="has_children_custom" value="Có con" onchange="toggleFilter(this)">
+              <span class="custom-chk"></span> Có con
+            </label>
+          </div>
+        </div>
+
+                <div class="filter-group">
+          <div class="filter-group-title">Thâm niên</div>
+          <div class="filter-options">
+            <label class="filter-checkbox">
+              <input type="checkbox" data-filter="tenure" value="Dưới 6 tháng" onchange="toggleFilter(this)">
+              <span class="custom-chk"></span> Dưới 6 tháng
+            </label>
+            <label class="filter-checkbox">
+              <input type="checkbox" data-filter="tenure" value="6 tháng - 1 năm" onchange="toggleFilter(this)">
+              <span class="custom-chk"></span> 6 tháng - 1 năm
+            </label>
+            <label class="filter-checkbox">
+              <input type="checkbox" data-filter="tenure" value="1 - 3 năm" onchange="toggleFilter(this)">
+              <span class="custom-chk"></span> 1 - 3 năm
+            </label>
+            <label class="filter-checkbox">
+              <input type="checkbox" data-filter="tenure" value="Trên 3 năm" onchange="toggleFilter(this)">
+              <span class="custom-chk"></span> Trên 3 năm
+            </label>
+          </div>
+        </div>
+
+                <details class="filter-advanced">
+          <summary>Bộ lọc nâng cao ▾</summary>
+                    <div class="filter-group">
+            <div class="filter-group-title">Học vấn</div>
+            <div class="filter-options">
+              <label class="filter-checkbox">
+                <input type="checkbox" data-filter="education" value="Đã tốt nghiệp THPT/Trung cấp" onchange="toggleFilter(this)">
+                <span class="custom-chk"></span> THPT/Trung cấp
+              </label>
+              <label class="filter-checkbox">
+                <input type="checkbox" data-filter="education" value="Đã tốt nghiệp Cao đẳng" onchange="toggleFilter(this)">
+                <span class="custom-chk"></span> Cao đẳng
+              </label>
+              <label class="filter-checkbox">
+                <input type="checkbox" data-filter="education" value="Đã tốt nghiệp Đại học trở lên" onchange="toggleFilter(this)">
+                <span class="custom-chk"></span> Đại học trở lên
+              </label>
+            </div>
+          </div>
+                    <div class="filter-group">
+            <div class="filter-group-title">Kinh nghiệm trước đây</div>
+            <div class="filter-options">
+              <label class="filter-checkbox">
+                <input type="checkbox" data-filter="sales_experience" value="Chưa, đây là lần đầu" onchange="toggleFilter(this)">
+                <span class="custom-chk"></span> Chưa, lần đầu
+              </label>
+              <label class="filter-checkbox">
+                <input type="checkbox" data-filter="sales_experience" value="Có, dưới 1 năm" onchange="toggleFilter(this)">
+                <span class="custom-chk"></span> Dưới 1 năm
+              </label>
+              <label class="filter-checkbox">
+                <input type="checkbox" data-filter="sales_experience" value="Có, từ 1 đến 3 năm" onchange="toggleFilter(this)">
+                <span class="custom-chk"></span> Từ 1 đến 3 năm
+              </label>
+              <label class="filter-checkbox">
+                <input type="checkbox" data-filter="sales_experience" value="Trên 3 năm" onchange="toggleFilter(this)">
+                <span class="custom-chk"></span> Trên 3 năm
+              </label>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+
+        <div class="main-content">
+            <div class="subbar">
+        <div class="cats" id="cats"></div>
+        <div class="cmp on" id="cmpToggle" onclick="toggleCompare()"><div class="tog"></div><span>So sánh với “Tất cả”</span></div>
+      </div>
+
+            <div class="active-tags" id="activeTagsContainer" style="display: none;">
+        <span class="active-tags-lbl">Bộ lọc đang áp dụng:</span>
+              </div>
+
+            <div class="banner" id="banner" style="display:none"></div>
+
+            <div class="grid" id="grid"></div>
+    </div>
+  </div>
+
+  <div class="foot">Toàn bộ 120 phản hồi trên trang này được tạo ngẫu nhiên, không phản ánh công ty hay nhân viên nào.</div>
+</div>
+
+<script>
+// Raw data array
+const RAW_DATA = [{"gender":"Nam","age":"Trên 30 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Đã kết hôn, chưa có con","commute_time":"15 đến 30 phút","sales_experience":"Có, từ 1 đến 3 năm","reason_join":"Môi trường làm việc chuyên nghiệp;Gần nhà;Không yêu cầu bằng cấp cao","job_expectation":"Hoàn toàn đồng ý","training_usefulness":"Đôi khi có thể áp dụng trong thực tế","support_in_shift":"Hoàn toàn đồng ý","manager_presence":"Không đồng ý","comfortable_feedback":"Hoàn toàn không đồng ý","kpi_level":"Hơi cao nhưng vẫn cố được","kpi_pressure":"Trung lập","income_worth":"Hoàn toàn đồng ý","training_readiness":"Đồng ý","satisfied_benefit":"Thưởng sinh nhật công ty;Chế độ thai sản","lunch_time":"Hoàn toàn không đồng ý","after_work_energy":"Khó sắp xếp, ảnh hưởng nhiều đến cuộc sống","family_support":"Không đồng ý","motivation":"Môi trường làm việc;Hình ảnh thương hiệu;Tích lũy kinh nghiệm;Cơ hội thăng tiến;Đồng nghiệp thân thiện","daily_difficulties":"Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"1 - 3 năm"},{"gender":"Nữ","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp Đại học trở lên","marital_status":"Đã kết hôn, chưa có con","commute_time":"15 đến 30 phút","sales_experience":"Chưa, đây là lần đầu","reason_join":"Không yêu cầu bằng cấp cao","job_expectation":"Không đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Đồng ý","manager_presence":"Hoàn toàn đồng ý","comfortable_feedback":"Đồng ý","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Hoàn toàn không đồng ý","training_readiness":"Không đồng ý","satisfied_benefit":"Đồng phục được cấp;Chế độ thai sản","lunch_time":"Đồng ý","after_work_energy":"Rất phù hợp","family_support":"Không đồng ý","motivation":"Lương thưởng;Hình ảnh thương hiệu;Cơ hội thăng tiến","daily_difficulties":"Xử lý những khách hàng khó hoặc phàn nàn;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Dưới 6 tháng"},{"gender":"Nữ","age":"Từ 22 -25 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Đã kết hôn, chưa có con","commute_time":"15 đến 30 phút","sales_experience":"Chưa, đây là lần đầu","reason_join":"Lương và thu nhập tốt;Môi trường làm việc chuyên nghiệp;Gần nhà","job_expectation":"Hoàn toàn đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Không đồng ý","manager_presence":"Hoàn toàn đồng ý","comfortable_feedback":"Đồng ý","kpi_level":"Hơi cao nhưng vẫn cố được","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Hoàn toàn không đồng ý","training_readiness":"Hoàn toàn đồng ý","satisfied_benefit":"BHYT;Chế độ nghỉ phép;Đồng phục được cấp","lunch_time":"Hoàn toàn đồng ý","after_work_energy":"Có đôi lúc bất tiện","family_support":"Trung lập","motivation":"Hình ảnh thương hiệu;Tích lũy kinh nghiệm;Đồng nghiệp thân thiện","daily_difficulties":"Tiếp khách liên tục suốt ca, gần như không có lúc ngưng;Bị kiểm tra kiến thức sản phẩm định kỳ","wanted_change":"Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Trên 3 năm"},{"gender":"Nam","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã kết hôn, chưa có con","commute_time":"Dưới 15 phút","sales_experience":"Chưa, đây là lần đầu","reason_join":"Môi trường làm việc chuyên nghiệp","job_expectation":"Đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Không đồng ý","manager_presence":"Hoàn toàn không đồng ý","comfortable_feedback":"Đồng ý","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Hoàn toàn không đồng ý","training_readiness":"Đồng ý","satisfied_benefit":"BHYT;Phụ cấp đi lại hoặc ăn uống;Chế độ thai sản","lunch_time":"Hoàn toàn không đồng ý","after_work_energy":"Khó sắp xếp, ảnh hưởng nhiều đến cuộc sống","family_support":"Đồng ý","motivation":"Môi trường làm việc;Hình ảnh thương hiệu;Tích lũy kinh nghiệm;Đồng nghiệp thân thiện","daily_difficulties":"","wanted_change":"Cách tính KPI và thưởng minh bạch hơn","tenure":"1 - 3 năm"},{"gender":"Nam","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã kết hôn, chưa có con","commute_time":"46 đến 60 phút","sales_experience":"Trên 3 năm","reason_join":"Môi trường làm việc chuyên nghiệp;Không yêu cầu bằng cấp cao","job_expectation":"Không đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Hoàn toàn đồng ý","manager_presence":"Không đồng ý","comfortable_feedback":"Hoàn toàn không đồng ý","kpi_level":"Hơi cao nhưng vẫn cố được","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Hoàn toàn đồng ý","training_readiness":"Không đồng ý","satisfied_benefit":"Thưởng sinh nhật công ty","lunch_time":"Đồng ý","after_work_energy":"Rất phù hợp","family_support":"Không đồng ý","motivation":"Môi trường làm việc;Hình ảnh thương hiệu;Tích lũy kinh nghiệm;Cơ hội thăng tiến;Đồng nghiệp thân thiện","daily_difficulties":"Tiếp khách liên tục suốt ca, gần như không có lúc ngưng","wanted_change":"Không có ý kiến / Hài lòng","tenure":"1 - 3 năm"},{"gender":"Nữ","age":"Trên 30 tuổi","education":"Đã tốt nghiệp Đại học trở lên","marital_status":"Đã có con","commute_time":"Dưới 15 phút","sales_experience":"Có, dưới 1 năm","reason_join":"Thương hiệu lớn, uy tín;Môi trường làm việc chuyên nghiệp;Gần nhà","job_expectation":"Trung lập","training_usefulness":"Khác xa thực tế","support_in_shift":"Đồng ý","manager_presence":"Không đồng ý","comfortable_feedback":"Trung lập","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Đồng ý","income_worth":"Hoàn toàn không đồng ý","training_readiness":"Đồng ý","satisfied_benefit":"Thưởng sinh nhật công ty","lunch_time":"Hoàn toàn không đồng ý","after_work_energy":"Rất phù hợp","family_support":"Trung lập","motivation":"Hình ảnh thương hiệu;Tích lũy kinh nghiệm;Đồng nghiệp thân thiện","daily_difficulties":"Xử lý những khách hàng khó hoặc phàn nàn;Tiếp khách liên tục suốt ca, gần như không có lúc ngưng;Bị kiểm tra kiến thức sản phẩm định kỳ","wanted_change":"Không có ý kiến / Hài lòng","tenure":"Dưới 6 tháng"},{"gender":"Nam","age":"Trên 30 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Đã kết hôn, chưa có con","commute_time":"Trên 60 phút","sales_experience":"Chưa, đây là lần đầu","reason_join":"Lương và thu nhập tốt;Thích trang sức và tiếp xúc khách hàng;Gần nhà","job_expectation":"Không đồng ý","training_usefulness":"Đôi khi có thể áp dụng trong thực tế","support_in_shift":"Không đồng ý","manager_presence":"Hoàn toàn không đồng ý","comfortable_feedback":"Hoàn toàn không đồng ý","kpi_level":"Khá dễ đạt","kpi_pressure":"Hoàn toàn đồng ý","income_worth":"Đồng ý","training_readiness":"Đồng ý","satisfied_benefit":"BHYT;Thưởng sinh nhật công ty;Đồng phục được cấp","lunch_time":"Hoàn toàn không đồng ý","after_work_energy":"Rất phù hợp","family_support":"Đồng ý","motivation":"Môi trường làm việc;Hình ảnh thương hiệu;Tích lũy kinh nghiệm;Đồng nghiệp thân thiện","daily_difficulties":"Chạy đủ số KPI vào cuối tháng;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Dưới 6 tháng"},{"gender":"Nữ","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Độc thân","commute_time":"46 đến 60 phút","sales_experience":"Có, dưới 1 năm","reason_join":"Thương hiệu lớn, uy tín;Không yêu cầu bằng cấp cao","job_expectation":"Hoàn toàn đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Đồng ý","manager_presence":"Hoàn toàn đồng ý","comfortable_feedback":"Trung lập","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Đồng ý","income_worth":"Đồng ý","training_readiness":"Hoàn toàn không đồng ý","satisfied_benefit":"Thưởng sinh nhật công ty;Chế độ nghỉ phép;Đồng phục được cấp","lunch_time":"Hoàn toàn đồng ý","after_work_energy":"Có đôi lúc bất tiện","family_support":"Hoàn toàn đồng ý","motivation":"Môi trường làm việc;Hình ảnh thương hiệu;Tích lũy kinh nghiệm","daily_difficulties":"","wanted_change":"Không có ý kiến / Hài lòng;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Dưới 6 tháng"},{"gender":"Nữ","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp Đại học trở lên","marital_status":"Độc thân","commute_time":"46 đến 60 phút","sales_experience":"Trên 3 năm","reason_join":"Môi trường làm việc chuyên nghiệp","job_expectation":"Trung lập","training_usefulness":"Khác xa thực tế","support_in_shift":"Đồng ý","manager_presence":"Trung lập","comfortable_feedback":"Hoàn toàn đồng ý","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Hoàn toàn đồng ý","training_readiness":"Hoàn toàn không đồng ý","satisfied_benefit":"BHYT;Đồng phục được cấp","lunch_time":"Trung lập","after_work_energy":"Rất phù hợp","family_support":"Hoàn toàn đồng ý","motivation":"","daily_difficulties":"","wanted_change":"Không có ý kiến / Hài lòng;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"6 tháng - 1 năm"},{"gender":"Nữ","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Đã kết hôn, chưa có con","commute_time":"31 đến 45 phút","sales_experience":"Có, từ 1 đến 3 năm","reason_join":"Lương và thu nhập tốt;Thương hiệu lớn, uy tín;Môi trường làm việc chuyên nghiệp;Gần nhà","job_expectation":"Trung lập","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Không đồng ý","manager_presence":"Đồng ý","comfortable_feedback":"Hoàn toàn không đồng ý","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Đồng ý","income_worth":"Không đồng ý","training_readiness":"Đồng ý","satisfied_benefit":"Phụ cấp đi lại hoặc ăn uống","lunch_time":"Hoàn toàn không đồng ý","after_work_energy":"Khó sắp xếp, ảnh hưởng nhiều đến cuộc sống","family_support":"Đồng ý","motivation":"Môi trường làm việc;Hình ảnh thương hiệu;Tích lũy kinh nghiệm;Cơ hội thăng tiến","daily_difficulties":"Bị kiểm tra kiến thức sản phẩm định kỳ","wanted_change":"Không có ý kiến / Hài lòng","tenure":"1 - 3 năm"},{"gender":"Nam","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã kết hôn, chưa có con","commute_time":"15 đến 30 phút","sales_experience":"Có, dưới 1 năm","reason_join":"Lương và thu nhập tốt;Thích trang sức và tiếp xúc khách hàng;Không yêu cầu bằng cấp cao","job_expectation":"Không đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Đồng ý","manager_presence":"Hoàn toàn đồng ý","comfortable_feedback":"Đồng ý","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Đồng ý","training_readiness":"Không đồng ý","satisfied_benefit":"Thưởng lễ và thưởng KPI;Chế độ nghỉ phép;Đồng phục được cấp;Phụ cấp đi lại hoặc ăn uống;Chế độ thai sản","lunch_time":"Trung lập","after_work_energy":"Có đôi lúc bất tiện","family_support":"Hoàn toàn đồng ý","motivation":"Môi trường làm việc;Hình ảnh thương hiệu;Tích lũy kinh nghiệm;Cơ hội thăng tiến","daily_difficulties":"Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn","tenure":"Dưới 6 tháng"},{"gender":"Nam","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Đã kết hôn, chưa có con","commute_time":"15 đến 30 phút","sales_experience":"Trên 3 năm","reason_join":"Môi trường làm việc chuyên nghiệp","job_expectation":"Đồng ý","training_usefulness":"Hoàn toàn khớp với thực tế","support_in_shift":"Không đồng ý","manager_presence":"Trung lập","comfortable_feedback":"Hoàn toàn đồng ý","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Đồng ý","income_worth":"Trung lập","training_readiness":"Hoàn toàn đồng ý","satisfied_benefit":"Thưởng lễ và thưởng KPI;Thưởng sinh nhật công ty;Phụ cấp đi lại hoặc ăn uống","lunch_time":"Hoàn toàn không đồng ý","after_work_energy":"Tương đối ổn","family_support":"Không đồng ý","motivation":"Môi trường làm việc;Hình ảnh thương hiệu;Tích lũy kinh nghiệm;Đồng nghiệp thân thiện","daily_difficulties":"Xử lý những khách hàng khó hoặc phàn nàn;Tiếp khách liên tục suốt ca, gần như không có lúc ngưng;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Dưới 6 tháng"},{"gender":"Nữ","age":"Từ 22 -25 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Đã có con","commute_time":"31 đến 45 phút","sales_experience":"Chưa, đây là lần đầu","reason_join":"Thích trang sức và tiếp xúc khách hàng;Môi trường làm việc chuyên nghiệp;Gần nhà;Không yêu cầu bằng cấp cao","job_expectation":"Trung lập","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Không đồng ý","manager_presence":"Hoàn toàn không đồng ý","comfortable_feedback":"Hoàn toàn đồng ý","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Trung lập","training_readiness":"Hoàn toàn đồng ý","satisfied_benefit":"Thưởng lễ và thưởng KPI;Thưởng sinh nhật công ty;Chế độ thai sản","lunch_time":"Đồng ý","after_work_energy":"Rất phù hợp","family_support":"Đồng ý","motivation":"Môi trường làm việc;Đồng nghiệp thân thiện","daily_difficulties":"Xử lý những khách hàng khó hoặc phàn nàn;Bị kiểm tra kiến thức sản phẩm định kỳ;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Dưới 6 tháng"},{"gender":"Nữ","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã có con","commute_time":"15 đến 30 phút","sales_experience":"Có, từ 1 đến 3 năm","reason_join":"Thương hiệu lớn, uy tín;Môi trường làm việc chuyên nghiệp;Không yêu cầu bằng cấp cao","job_expectation":"Không đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Hoàn toàn không đồng ý","manager_presence":"Không đồng ý","comfortable_feedback":"Hoàn toàn đồng ý","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Trung lập","training_readiness":"Đồng ý","satisfied_benefit":"BHYT;Đồng phục được cấp","lunch_time":"Trung lập","after_work_energy":"Khó sắp xếp, ảnh hưởng nhiều đến cuộc sống","family_support":"Hoàn toàn không đồng ý","motivation":"Tích lũy kinh nghiệm","daily_difficulties":"Tiếp khách liên tục suốt ca, gần như không có lúc ngưng","wanted_change":"Không có ý kiến / Hài lòng","tenure":"Trên 3 năm"},{"gender":"Nam","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã có con","commute_time":"15 đến 30 phút","sales_experience":"Trên 3 năm","reason_join":"Thương hiệu lớn, uy tín;Không yêu cầu bằng cấp cao","job_expectation":"Trung lập","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Hoàn toàn đồng ý","manager_presence":"Không đồng ý","comfortable_feedback":"Hoàn toàn đồng ý","kpi_level":"Khá dễ đạt","kpi_pressure":"Không đồng ý","income_worth":"Hoàn toàn đồng ý","training_readiness":"Trung lập","satisfied_benefit":"Đồng phục được cấp;Phụ cấp đi lại hoặc ăn uống","lunch_time":"Hoàn toàn đồng ý","after_work_energy":"Khó sắp xếp, ảnh hưởng nhiều đến cuộc sống","family_support":"Trung lập","motivation":"Môi trường làm việc;Hình ảnh thương hiệu","daily_difficulties":"Chạy đủ số KPI vào cuối tháng;Tiếp khách liên tục suốt ca, gần như không có lúc ngưng","wanted_change":"Không có ý kiến / Hài lòng;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Trên 3 năm"},{"gender":"Nam","age":"Từ 22 -25 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã có con","commute_time":"15 đến 30 phút","sales_experience":"Có, từ 1 đến 3 năm","reason_join":"Lương và thu nhập tốt;Thương hiệu lớn, uy tín","job_expectation":"Hoàn toàn đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Không đồng ý","manager_presence":"Hoàn toàn đồng ý","comfortable_feedback":"Không đồng ý","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Trung lập","income_worth":"Không đồng ý","training_readiness":"Hoàn toàn đồng ý","satisfied_benefit":"Thưởng lễ và thưởng KPI;Thưởng sinh nhật công ty;Chế độ nghỉ phép;Đồng phục được cấp","lunch_time":"Hoàn toàn đồng ý","after_work_energy":"Rất phù hợp","family_support":"Không đồng ý","motivation":"Lương thưởng;Môi trường làm việc;Hình ảnh thương hiệu","daily_difficulties":"Xử lý những khách hàng khó hoặc phàn nàn;Bị kiểm tra kiến thức sản phẩm định kỳ","wanted_change":"Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn","tenure":"Trên 3 năm"},{"gender":"Nam","age":"Từ 22 -25 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Độc thân","commute_time":"Dưới 15 phút","sales_experience":"Có, từ 1 đến 3 năm","reason_join":"Thương hiệu lớn, uy tín;Thích trang sức và tiếp xúc khách hàng;Gần nhà","job_expectation":"Không đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Hoàn toàn không đồng ý","manager_presence":"Đồng ý","comfortable_feedback":"Hoàn toàn đồng ý","kpi_level":"Hơi cao nhưng vẫn cố được","kpi_pressure":"Không đồng ý","income_worth":"Trung lập","training_readiness":"Hoàn toàn đồng ý","satisfied_benefit":"Thưởng lễ và thưởng KPI;Thưởng sinh nhật công ty;Chế độ nghỉ phép","lunch_time":"Hoàn toàn không đồng ý","after_work_energy":"Khó sắp xếp, ảnh hưởng nhiều đến cuộc sống","family_support":"Không đồng ý","motivation":"","daily_difficulties":"Chạy đủ số KPI vào cuối tháng;Tiếp khách liên tục suốt ca, gần như không có lúc ngưng;Bị kiểm tra kiến thức sản phẩm định kỳ;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Dưới 6 tháng"},{"gender":"Nam","age":"Trên 30 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã kết hôn, chưa có con","commute_time":"Dưới 15 phút","sales_experience":"Có, dưới 1 năm","reason_join":"Môi trường làm việc chuyên nghiệp","job_expectation":"Đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Không đồng ý","manager_presence":"Không đồng ý","comfortable_feedback":"Hoàn toàn không đồng ý","kpi_level":"Hơi cao nhưng vẫn cố được","kpi_pressure":"Trung lập","income_worth":"Trung lập","training_readiness":"Trung lập","satisfied_benefit":"Thưởng sinh nhật công ty","lunch_time":"Không đồng ý","after_work_energy":"Rất phù hợp","family_support":"Trung lập","motivation":"Lương thưởng;Môi trường làm việc;Hình ảnh thương hiệu","daily_difficulties":"Tiếp khách liên tục suốt ca, gần như không có lúc ngưng;Bị kiểm tra kiến thức sản phẩm định kỳ","wanted_change":"Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Dưới 6 tháng"},{"gender":"Nữ","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp Đại học trở lên","marital_status":"Đã kết hôn, chưa có con","commute_time":"Trên 60 phút","sales_experience":"Có, dưới 1 năm","reason_join":"Môi trường làm việc chuyên nghiệp;Gần nhà;Không yêu cầu bằng cấp cao","job_expectation":"Đồng ý","training_usefulness":"Đôi khi có thể áp dụng trong thực tế","support_in_shift":"Không đồng ý","manager_presence":"Không đồng ý","comfortable_feedback":"Không đồng ý","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Hoàn toàn không đồng ý","training_readiness":"Không đồng ý","satisfied_benefit":"BHYT;Thưởng sinh nhật công ty;Đồng phục được cấp;Chế độ thai sản","lunch_time":"Hoàn toàn không đồng ý","after_work_energy":"Rất phù hợp","family_support":"Hoàn toàn đồng ý","motivation":"Lương thưởng;Hình ảnh thương hiệu;Tích lũy kinh nghiệm","daily_difficulties":"Chạy đủ số KPI vào cuối tháng;Bị kiểm tra kiến thức sản phẩm định kỳ","wanted_change":"Không có ý kiến / Hài lòng;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Trên 3 năm"},{"gender":"Nữ","age":"Từ 22 -25 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã có con","commute_time":"46 đến 60 phút","sales_experience":"Chưa, đây là lần đầu","reason_join":"Lương và thu nhập tốt;Thương hiệu lớn, uy tín;Thích trang sức và tiếp xúc khách hàng","job_expectation":"Trung lập","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Hoàn toàn không đồng ý","manager_presence":"Trung lập","comfortable_feedback":"Không đồng ý","kpi_level":"Khá dễ đạt","kpi_pressure":"Không đồng ý","income_worth":"Trung lập","training_readiness":"Hoàn toàn không đồng ý","satisfied_benefit":"Chế độ thai sản","lunch_time":"Hoàn toàn đồng ý","after_work_energy":"Tương đối ổn","family_support":"Hoàn toàn không đồng ý","motivation":"Môi trường làm việc;Hình ảnh thương hiệu","daily_difficulties":"Xử lý những khách hàng khó hoặc phàn nàn;Tiếp khách liên tục suốt ca, gần như không có lúc ngưng;Bị kiểm tra kiến thức sản phẩm định kỳ;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"1 - 3 năm"},{"gender":"Nữ","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Đã có con","commute_time":"Dưới 15 phút","sales_experience":"Có, dưới 1 năm","reason_join":"Thương hiệu lớn, uy tín;Thích trang sức và tiếp xúc khách hàng","job_expectation":"Trung lập","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Hoàn toàn không đồng ý","manager_presence":"Đồng ý","comfortable_feedback":"Trung lập","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Đồng ý","income_worth":"Không đồng ý","training_readiness":"Hoàn toàn đồng ý","satisfied_benefit":"Đồng phục được cấp;Chế độ thai sản","lunch_time":"Đồng ý","after_work_energy":"Khó sắp xếp, ảnh hưởng nhiều đến cuộc sống","family_support":"Hoàn toàn đồng ý","motivation":"Tích lũy kinh nghiệm;Đồng nghiệp thân thiện","daily_difficulties":"Chạy đủ số KPI vào cuối tháng;Bị kiểm tra kiến thức sản phẩm định kỳ","wanted_change":"Cách tính KPI và thưởng minh bạch hơn","tenure":"Dưới 6 tháng"},{"gender":"Nam","age":"Trên 30 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã kết hôn, chưa có con","commute_time":"46 đến 60 phút","sales_experience":"Trên 3 năm","reason_join":"Thích trang sức và tiếp xúc khách hàng;Môi trường làm việc chuyên nghiệp;Không yêu cầu bằng cấp cao","job_expectation":"Hoàn toàn đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Không đồng ý","manager_presence":"Đồng ý","comfortable_feedback":"Đồng ý","kpi_level":"Hơi cao nhưng vẫn cố được","kpi_pressure":"Trung lập","income_worth":"Hoàn toàn đồng ý","training_readiness":"Hoàn toàn không đồng ý","satisfied_benefit":"Thưởng lễ và thưởng KPI;Thưởng sinh nhật công ty;Đồng phục được cấp","lunch_time":"Trung lập","after_work_energy":"Có đôi lúc bất tiện","family_support":"Hoàn toàn không đồng ý","motivation":"Môi trường làm việc;Đồng nghiệp thân thiện","daily_difficulties":"Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Trên 3 năm"},{"gender":"Nữ","age":"Trên 30 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Đã có con","commute_time":"31 đến 45 phút","sales_experience":"Chưa, đây là lần đầu","reason_join":"Môi trường làm việc chuyên nghiệp","job_expectation":"Không đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Hoàn toàn đồng ý","manager_presence":"Đồng ý","comfortable_feedback":"Trung lập","kpi_level":"Hơi cao nhưng vẫn cố được","kpi_pressure":"Hoàn toàn đồng ý","income_worth":"Đồng ý","training_readiness":"Hoàn toàn không đồng ý","satisfied_benefit":"Đồng phục được cấp;Phụ cấp đi lại hoặc ăn uống;Chế độ thai sản","lunch_time":"Trung lập","after_work_energy":"Có đôi lúc bất tiện","family_support":"Không đồng ý","motivation":"Tích lũy kinh nghiệm;Đồng nghiệp thân thiện","daily_difficulties":"Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"1 - 3 năm"},{"gender":"Nam","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Độc thân","commute_time":"46 đến 60 phút","sales_experience":"Trên 3 năm","reason_join":"Môi trường làm việc chuyên nghiệp","job_expectation":"Không đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Hoàn toàn không đồng ý","manager_presence":"Đồng ý","comfortable_feedback":"Trung lập","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Không đồng ý","income_worth":"Hoàn toàn không đồng ý","training_readiness":"Đồng ý","satisfied_benefit":"Thưởng sinh nhật công ty;Đồng phục được cấp","lunch_time":"Trung lập","after_work_energy":"Tương đối ổn","family_support":"Không đồng ý","motivation":"Đồng nghiệp thân thiện","daily_difficulties":"Tiếp khách liên tục suốt ca, gần như không có lúc ngưng;Bị kiểm tra kiến thức sản phẩm định kỳ","wanted_change":"Không có ý kiến / Hài lòng;Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Dưới 6 tháng"},{"gender":"Nữ","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã kết hôn, chưa có con","commute_time":"Dưới 15 phút","sales_experience":"Trên 3 năm","reason_join":"Lương và thu nhập tốt;Môi trường làm việc chuyên nghiệp;Gần nhà;Không yêu cầu bằng cấp cao","job_expectation":"Trung lập","training_usefulness":"Khác xa thực tế","support_in_shift":"Hoàn toàn đồng ý","manager_presence":"Hoàn toàn không đồng ý","comfortable_feedback":"Hoàn toàn đồng ý","kpi_level":"Khá dễ đạt","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Không đồng ý","training_readiness":"Không đồng ý","satisfied_benefit":"","lunch_time":"Không đồng ý","after_work_energy":"Rất phù hợp","family_support":"Không đồng ý","motivation":"","daily_difficulties":"Xử lý những khách hàng khó hoặc phàn nàn;Tiếp khách liên tục suốt ca, gần như không có lúc ngưng;Bị kiểm tra kiến thức sản phẩm định kỳ","wanted_change":"Không có ý kiến / Hài lòng;Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn","tenure":"Dưới 6 tháng"},{"gender":"Nữ","age":"Từ 22 -25 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Độc thân","commute_time":"15 đến 30 phút","sales_experience":"Chưa, đây là lần đầu","reason_join":"Thích trang sức và tiếp xúc khách hàng;Môi trường làm việc chuyên nghiệp;Không yêu cầu bằng cấp cao","job_expectation":"Đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Trung lập","manager_presence":"Hoàn toàn đồng ý","comfortable_feedback":"Hoàn toàn đồng ý","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Hoàn toàn đồng ý","training_readiness":"Hoàn toàn không đồng ý","satisfied_benefit":"Thưởng lễ và thưởng KPI;BHYT;Chế độ nghỉ phép","lunch_time":"Hoàn toàn đồng ý","after_work_energy":"Tương đối ổn","family_support":"Không đồng ý","motivation":"Lương thưởng","daily_difficulties":"Xử lý những khách hàng khó hoặc phàn nàn;Tiếp khách liên tục suốt ca, gần như không có lúc ngưng;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"6 tháng - 1 năm"},{"gender":"Nam","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp Đại học trở lên","marital_status":"Độc thân","commute_time":"Trên 60 phút","sales_experience":"Chưa, đây là lần đầu","reason_join":"Môi trường làm việc chuyên nghiệp;Không yêu cầu bằng cấp cao","job_expectation":"Không đồng ý","training_usefulness":"Đôi khi có thể áp dụng trong thực tế","support_in_shift":"Hoàn toàn không đồng ý","manager_presence":"Đồng ý","comfortable_feedback":"Hoàn toàn không đồng ý","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Không đồng ý","training_readiness":"Hoàn toàn không đồng ý","satisfied_benefit":"","lunch_time":"Đồng ý","after_work_energy":"Khó sắp xếp, ảnh hưởng nhiều đến cuộc sống","family_support":"Hoàn toàn đồng ý","motivation":"Lương thưởng;Hình ảnh thương hiệu;Đồng nghiệp thân thiện","daily_difficulties":"Tiếp khách liên tục suốt ca, gần như không có lúc ngưng;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"6 tháng - 1 năm"},{"gender":"Nam","age":"Trên 30 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Độc thân","commute_time":"Dưới 15 phút","sales_experience":"Trên 3 năm","reason_join":"Môi trường làm việc chuyên nghiệp","job_expectation":"Không đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Trung lập","manager_presence":"Không đồng ý","comfortable_feedback":"Trung lập","kpi_level":"Hơi cao nhưng vẫn cố được","kpi_pressure":"Đồng ý","income_worth":"Đồng ý","training_readiness":"Đồng ý","satisfied_benefit":"Thưởng lễ và thưởng KPI;Thưởng sinh nhật công ty;Đồng phục được cấp","lunch_time":"Hoàn toàn đồng ý","after_work_energy":"Khó sắp xếp, ảnh hưởng nhiều đến cuộc sống","family_support":"Hoàn toàn đồng ý","motivation":"Môi trường làm việc;Tích lũy kinh nghiệm","daily_difficulties":"Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Cách tính KPI và thưởng minh bạch hơn","tenure":"Dưới 6 tháng"},{"gender":"Nam","age":"Trên 30 tuổi","education":"Đã tốt nghiệp Đại học trở lên","marital_status":"Đã kết hôn, chưa có con","commute_time":"Dưới 15 phút","sales_experience":"Có, từ 1 đến 3 năm","reason_join":"Lương và thu nhập tốt","job_expectation":"Không đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Đồng ý","manager_presence":"Trung lập","comfortable_feedback":"Hoàn toàn đồng ý","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Không đồng ý","training_readiness":"Đồng ý","satisfied_benefit":"","lunch_time":"Hoàn toàn không đồng ý","after_work_energy":"Rất phù hợp","family_support":"Hoàn toàn không đồng ý","motivation":"Môi trường làm việc;Cơ hội thăng tiến","daily_difficulties":"Chạy đủ số KPI vào cuối tháng","wanted_change":"Không có ý kiến / Hài lòng;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"6 tháng - 1 năm"},{"gender":"Nam","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã có con","commute_time":"46 đến 60 phút","sales_experience":"Trên 3 năm","reason_join":"Lương và thu nhập tốt","job_expectation":"Hoàn toàn không đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Đồng ý","manager_presence":"Hoàn toàn đồng ý","comfortable_feedback":"Trung lập","kpi_level":"Hơi cao nhưng vẫn cố được","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Hoàn toàn đồng ý","training_readiness":"Hoàn toàn không đồng ý","satisfied_benefit":"Đồng phục được cấp;Chế độ thai sản","lunch_time":"Trung lập","after_work_energy":"Rất phù hợp","family_support":"Đồng ý","motivation":"Môi trường làm việc;Tích lũy kinh nghiệm","daily_difficulties":"Xử lý những khách hàng khó hoặc phàn nàn;Bị kiểm tra kiến thức sản phẩm định kỳ;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Trên 3 năm"},{"gender":"Nam","age":"Từ 22 -25 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Độc thân","commute_time":"Trên 60 phút","sales_experience":"Có, từ 1 đến 3 năm","reason_join":"Thương hiệu lớn, uy tín;Môi trường làm việc chuyên nghiệp;Không yêu cầu bằng cấp cao","job_expectation":"Không đồng ý","training_usefulness":"Đôi khi có thể áp dụng trong thực tế","support_in_shift":"Trung lập","manager_presence":"Hoàn toàn đồng ý","comfortable_feedback":"Không đồng ý","kpi_level":"Khá dễ đạt","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Hoàn toàn không đồng ý","training_readiness":"Trung lập","satisfied_benefit":"Thưởng sinh nhật công ty","lunch_time":"Không đồng ý","after_work_energy":"Có đôi lúc bất tiện","family_support":"Không đồng ý","motivation":"Tích lũy kinh nghiệm;Đồng nghiệp thân thiện","daily_difficulties":"Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"1 - 3 năm"},{"gender":"Nam","age":"Từ 22 -25 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã kết hôn, chưa có con","commute_time":"Trên 60 phút","sales_experience":"Trên 3 năm","reason_join":"Thương hiệu lớn, uy tín;Gần nhà","job_expectation":"Đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Hoàn toàn không đồng ý","manager_presence":"Hoàn toàn đồng ý","comfortable_feedback":"Đồng ý","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Trung lập","income_worth":"Không đồng ý","training_readiness":"Trung lập","satisfied_benefit":"BHYT;Thưởng sinh nhật công ty","lunch_time":"Hoàn toàn đồng ý","after_work_energy":"Có đôi lúc bất tiện","family_support":"Đồng ý","motivation":"Môi trường làm việc;Hình ảnh thương hiệu;Cơ hội thăng tiến;Đồng nghiệp thân thiện","daily_difficulties":"Chạy đủ số KPI vào cuối tháng;Tiếp khách liên tục suốt ca, gần như không có lúc ngưng","wanted_change":"Không có ý kiến / Hài lòng;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"1 - 3 năm"},{"gender":"Nữ","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Độc thân","commute_time":"46 đến 60 phút","sales_experience":"Trên 3 năm","reason_join":"Lương và thu nhập tốt;Không yêu cầu bằng cấp cao","job_expectation":"Không đồng ý","training_usefulness":"Hoàn toàn khớp với thực tế","support_in_shift":"Trung lập","manager_presence":"Không đồng ý","comfortable_feedback":"Đồng ý","kpi_level":"Hơi cao nhưng vẫn cố được","kpi_pressure":"Không đồng ý","income_worth":"Trung lập","training_readiness":"Hoàn toàn không đồng ý","satisfied_benefit":"Thưởng lễ và thưởng KPI;Chế độ nghỉ phép","lunch_time":"Không đồng ý","after_work_energy":"Khó sắp xếp, ảnh hưởng nhiều đến cuộc sống","family_support":"Hoàn toàn không đồng ý","motivation":"Môi trường làm việc;Hình ảnh thương hiệu;Tích lũy kinh nghiệm;Đồng nghiệp thân thiện","daily_difficulties":"Xử lý những khách hàng khó hoặc phàn nàn;Tiếp khách liên tục suốt ca, gần như không có lúc ngưng;Bị kiểm tra kiến thức sản phẩm định kỳ","wanted_change":"Không có ý kiến / Hài lòng;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Trên 3 năm"},{"gender":"Nam","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp Đại học trở lên","marital_status":"Đã có con","commute_time":"Trên 60 phút","sales_experience":"Có, từ 1 đến 3 năm","reason_join":"Môi trường làm việc chuyên nghiệp;Không yêu cầu bằng cấp cao","job_expectation":"Không đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Không đồng ý","manager_presence":"Trung lập","comfortable_feedback":"Không đồng ý","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Trung lập","income_worth":"Hoàn toàn không đồng ý","training_readiness":"Không đồng ý","satisfied_benefit":"Thưởng lễ và thưởng KPI;Thưởng sinh nhật công ty;Chế độ nghỉ phép;Phụ cấp đi lại hoặc ăn uống","lunch_time":"Trung lập","after_work_energy":"Rất phù hợp","family_support":"Trung lập","motivation":"Hình ảnh thương hiệu;Tích lũy kinh nghiệm;Cơ hội thăng tiến;Đồng nghiệp thân thiện","daily_difficulties":"Bị kiểm tra kiến thức sản phẩm định kỳ","wanted_change":"Cách tính KPI và thưởng minh bạch hơn","tenure":"Trên 3 năm"},{"gender":"Nữ","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp Đại học trở lên","marital_status":"Đã có con","commute_time":"Dưới 15 phút","sales_experience":"Chưa, đây là lần đầu","reason_join":"Lương và thu nhập tốt;Môi trường làm việc chuyên nghiệp","job_expectation":"Hoàn toàn đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Hoàn toàn không đồng ý","manager_presence":"Trung lập","comfortable_feedback":"Không đồng ý","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Trung lập","training_readiness":"Hoàn toàn không đồng ý","satisfied_benefit":"Thưởng sinh nhật công ty;Chế độ thai sản","lunch_time":"Đồng ý","after_work_energy":"Rất phù hợp","family_support":"Hoàn toàn không đồng ý","motivation":"Môi trường làm việc;Hình ảnh thương hiệu;Tích lũy kinh nghiệm;Cơ hội thăng tiến","daily_difficulties":"Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"1 - 3 năm"},{"gender":"Nam","age":"Từ 22 -25 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Độc thân","commute_time":"46 đến 60 phút","sales_experience":"Trên 3 năm","reason_join":"Thương hiệu lớn, uy tín;Môi trường làm việc chuyên nghiệp;Gần nhà;Không yêu cầu bằng cấp cao","job_expectation":"Hoàn toàn đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Đồng ý","manager_presence":"Trung lập","comfortable_feedback":"Hoàn toàn đồng ý","kpi_level":"Hơi cao nhưng vẫn cố được","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Không đồng ý","training_readiness":"Hoàn toàn không đồng ý","satisfied_benefit":"Thưởng lễ và thưởng KPI;BHYT;Chế độ nghỉ phép;Chế độ thai sản","lunch_time":"Trung lập","after_work_energy":"Rất phù hợp","family_support":"Đồng ý","motivation":"Lương thưởng;Cơ hội thăng tiến","daily_difficulties":"Tiếp khách liên tục suốt ca, gần như không có lúc ngưng;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Trên 3 năm"},{"gender":"Nữ","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã kết hôn, chưa có con","commute_time":"46 đến 60 phút","sales_experience":"Chưa, đây là lần đầu","reason_join":"","job_expectation":"Không đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Đồng ý","manager_presence":"Trung lập","comfortable_feedback":"Trung lập","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Hoàn toàn đồng ý","income_worth":"Không đồng ý","training_readiness":"Không đồng ý","satisfied_benefit":"Chế độ nghỉ phép","lunch_time":"Không đồng ý","after_work_energy":"Rất phù hợp","family_support":"Không đồng ý","motivation":"Hình ảnh thương hiệu;Cơ hội thăng tiến","daily_difficulties":"Chạy đủ số KPI vào cuối tháng;Bị kiểm tra kiến thức sản phẩm định kỳ;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Trên 3 năm"},{"gender":"Nữ","age":"Từ 22 -25 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Độc thân","commute_time":"46 đến 60 phút","sales_experience":"Có, từ 1 đến 3 năm","reason_join":"Thương hiệu lớn, uy tín;Thích trang sức và tiếp xúc khách hàng;Môi trường làm việc chuyên nghiệp","job_expectation":"Không đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Trung lập","manager_presence":"Không đồng ý","comfortable_feedback":"Hoàn toàn đồng ý","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Không đồng ý","income_worth":"Đồng ý","training_readiness":"Không đồng ý","satisfied_benefit":"BHYT;Đồng phục được cấp;Chế độ thai sản","lunch_time":"Hoàn toàn đồng ý","after_work_energy":"Khó sắp xếp, ảnh hưởng nhiều đến cuộc sống","family_support":"Không đồng ý","motivation":"Hình ảnh thương hiệu;Tích lũy kinh nghiệm;Đồng nghiệp thân thiện","daily_difficulties":"Chạy đủ số KPI vào cuối tháng;Tiếp khách liên tục suốt ca, gần như không có lúc ngưng","wanted_change":"Cách tính KPI và thưởng minh bạch hơn","tenure":"6 tháng - 1 năm"},{"gender":"Nam","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp Đại học trở lên","marital_status":"Độc thân","commute_time":"Dưới 15 phút","sales_experience":"Có, dưới 1 năm","reason_join":"Gần nhà","job_expectation":"Hoàn toàn đồng ý","training_usefulness":"Hoàn toàn khớp với thực tế","support_in_shift":"Hoàn toàn không đồng ý","manager_presence":"Không đồng ý","comfortable_feedback":"Hoàn toàn không đồng ý","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Hoàn toàn đồng ý","income_worth":"Trung lập","training_readiness":"Không đồng ý","satisfied_benefit":"Thưởng sinh nhật công ty;Chế độ nghỉ phép;Đồng phục được cấp;Phụ cấp đi lại hoặc ăn uống;Chế độ thai sản","lunch_time":"Hoàn toàn không đồng ý","after_work_energy":"Rất phù hợp","family_support":"Trung lập","motivation":"Tích lũy kinh nghiệm;Đồng nghiệp thân thiện","daily_difficulties":"Tiếp khách liên tục suốt ca, gần như không có lúc ngưng;Bị kiểm tra kiến thức sản phẩm định kỳ","wanted_change":"Không có ý kiến / Hài lòng;Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Trên 3 năm"},{"gender":"Nữ","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp Đại học trở lên","marital_status":"Đã kết hôn, chưa có con","commute_time":"46 đến 60 phút","sales_experience":"Chưa, đây là lần đầu","reason_join":"Môi trường làm việc chuyên nghiệp","job_expectation":"Không đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Hoàn toàn đồng ý","manager_presence":"Trung lập","comfortable_feedback":"Hoàn toàn không đồng ý","kpi_level":"Khá dễ đạt","kpi_pressure":"Trung lập","income_worth":"Trung lập","training_readiness":"Không đồng ý","satisfied_benefit":"Thưởng lễ và thưởng KPI;Thưởng sinh nhật công ty;Đồng phục được cấp;Chế độ thai sản","lunch_time":"Hoàn toàn đồng ý","after_work_energy":"Có đôi lúc bất tiện","family_support":"Trung lập","motivation":"Môi trường làm việc;Tích lũy kinh nghiệm","daily_difficulties":"Tiếp khách liên tục suốt ca, gần như không có lúc ngưng;Bị kiểm tra kiến thức sản phẩm định kỳ","wanted_change":"Không có ý kiến / Hài lòng","tenure":"1 - 3 năm"},{"gender":"Nam","age":"Trên 30 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã kết hôn, chưa có con","commute_time":"46 đến 60 phút","sales_experience":"Có, dưới 1 năm","reason_join":"Môi trường làm việc chuyên nghiệp;Gần nhà;Không yêu cầu bằng cấp cao","job_expectation":"Hoàn toàn đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Hoàn toàn đồng ý","manager_presence":"Đồng ý","comfortable_feedback":"Hoàn toàn không đồng ý","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Đồng ý","training_readiness":"Không đồng ý","satisfied_benefit":"Chế độ nghỉ phép;Đồng phục được cấp","lunch_time":"Hoàn toàn không đồng ý","after_work_energy":"Tương đối ổn","family_support":"Hoàn toàn đồng ý","motivation":"Lương thưởng;Môi trường làm việc;Tích lũy kinh nghiệm","daily_difficulties":"Tiếp khách liên tục suốt ca, gần như không có lúc ngưng;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Trên 3 năm"},{"gender":"Nam","age":"Trên 30 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Độc thân","commute_time":"46 đến 60 phút","sales_experience":"Trên 3 năm","reason_join":"Thương hiệu lớn, uy tín;Môi trường làm việc chuyên nghiệp;Gần nhà;Không yêu cầu bằng cấp cao","job_expectation":"Đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Trung lập","manager_presence":"Đồng ý","comfortable_feedback":"Trung lập","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Hoàn toàn đồng ý","income_worth":"Không đồng ý","training_readiness":"Đồng ý","satisfied_benefit":"Phụ cấp đi lại hoặc ăn uống","lunch_time":"Trung lập","after_work_energy":"Rất phù hợp","family_support":"Trung lập","motivation":"Hình ảnh thương hiệu;Cơ hội thăng tiến","daily_difficulties":"Xử lý những khách hàng khó hoặc phàn nàn;Bị kiểm tra kiến thức sản phẩm định kỳ","wanted_change":"Không có ý kiến / Hài lòng;Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Trên 3 năm"},{"gender":"Nữ","age":"Trên 30 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Độc thân","commute_time":"31 đến 45 phút","sales_experience":"Có, từ 1 đến 3 năm","reason_join":"Lương và thu nhập tốt;Gần nhà","job_expectation":"Không đồng ý","training_usefulness":"Hoàn toàn khớp với thực tế","support_in_shift":"Hoàn toàn đồng ý","manager_presence":"Đồng ý","comfortable_feedback":"Hoàn toàn không đồng ý","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Trung lập","training_readiness":"Không đồng ý","satisfied_benefit":"Thưởng sinh nhật công ty;Chế độ nghỉ phép","lunch_time":"Hoàn toàn không đồng ý","after_work_energy":"Có đôi lúc bất tiện","family_support":"Hoàn toàn đồng ý","motivation":"Môi trường làm việc;Hình ảnh thương hiệu;Tích lũy kinh nghiệm;Cơ hội thăng tiến;Đồng nghiệp thân thiện","daily_difficulties":"Bị kiểm tra kiến thức sản phẩm định kỳ;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"1 - 3 năm"},{"gender":"Nam","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp Đại học trở lên","marital_status":"Độc thân","commute_time":"46 đến 60 phút","sales_experience":"Có, dưới 1 năm","reason_join":"Thương hiệu lớn, uy tín;Thích trang sức và tiếp xúc khách hàng;Gần nhà","job_expectation":"Hoàn toàn đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Hoàn toàn không đồng ý","manager_presence":"Trung lập","comfortable_feedback":"Hoàn toàn đồng ý","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Đồng ý","income_worth":"Đồng ý","training_readiness":"Không đồng ý","satisfied_benefit":"Chế độ thai sản","lunch_time":"Trung lập","after_work_energy":"Có đôi lúc bất tiện","family_support":"Đồng ý","motivation":"Môi trường làm việc;Tích lũy kinh nghiệm;Cơ hội thăng tiến;Đồng nghiệp thân thiện","daily_difficulties":"","wanted_change":"Không có ý kiến / Hài lòng;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Dưới 6 tháng"},{"gender":"Nữ","age":"Từ 22 -25 tuổi","education":"Đã tốt nghiệp Đại học trở lên","marital_status":"Đã có con","commute_time":"Trên 60 phút","sales_experience":"Có, dưới 1 năm","reason_join":"Thích trang sức và tiếp xúc khách hàng;Không yêu cầu bằng cấp cao","job_expectation":"Đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Trung lập","manager_presence":"Đồng ý","comfortable_feedback":"Hoàn toàn đồng ý","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Trung lập","training_readiness":"Hoàn toàn không đồng ý","satisfied_benefit":"Chế độ nghỉ phép;Đồng phục được cấp","lunch_time":"Hoàn toàn không đồng ý","after_work_energy":"Tương đối ổn","family_support":"Trung lập","motivation":"Tích lũy kinh nghiệm;Cơ hội thăng tiến","daily_difficulties":"","wanted_change":"Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Trên 3 năm"},{"gender":"Nam","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp Đại học trở lên","marital_status":"Đã kết hôn, chưa có con","commute_time":"15 đến 30 phút","sales_experience":"Trên 3 năm","reason_join":"Môi trường làm việc chuyên nghiệp;Gần nhà;Không yêu cầu bằng cấp cao","job_expectation":"Hoàn toàn đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Không đồng ý","manager_presence":"Hoàn toàn đồng ý","comfortable_feedback":"Trung lập","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Đồng ý","training_readiness":"Hoàn toàn không đồng ý","satisfied_benefit":"Thưởng sinh nhật công ty;Đồng phục được cấp;Phụ cấp đi lại hoặc ăn uống;Chế độ thai sản","lunch_time":"Không đồng ý","after_work_energy":"Khó sắp xếp, ảnh hưởng nhiều đến cuộc sống","family_support":"Đồng ý","motivation":"Lương thưởng;Môi trường làm việc;Tích lũy kinh nghiệm","daily_difficulties":"Tiếp khách liên tục suốt ca, gần như không có lúc ngưng;Bị kiểm tra kiến thức sản phẩm định kỳ;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn","tenure":"Trên 3 năm"},{"gender":"Nữ","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp Đại học trở lên","marital_status":"Đã kết hôn, chưa có con","commute_time":"Dưới 15 phút","sales_experience":"Có, từ 1 đến 3 năm","reason_join":"Thương hiệu lớn, uy tín;Thích trang sức và tiếp xúc khách hàng;Không yêu cầu bằng cấp cao","job_expectation":"Hoàn toàn đồng ý","training_usefulness":"Hoàn toàn khớp với thực tế","support_in_shift":"Hoàn toàn không đồng ý","manager_presence":"Hoàn toàn không đồng ý","comfortable_feedback":"Không đồng ý","kpi_level":"Khá dễ đạt","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Trung lập","training_readiness":"Không đồng ý","satisfied_benefit":"BHYT","lunch_time":"Hoàn toàn không đồng ý","after_work_energy":"Khó sắp xếp, ảnh hưởng nhiều đến cuộc sống","family_support":"Trung lập","motivation":"Hình ảnh thương hiệu;Đồng nghiệp thân thiện","daily_difficulties":"Bị kiểm tra kiến thức sản phẩm định kỳ","wanted_change":"Không có ý kiến / Hài lòng;Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Dưới 6 tháng"},{"gender":"Nữ","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp Đại học trở lên","marital_status":"Đã kết hôn, chưa có con","commute_time":"15 đến 30 phút","sales_experience":"Có, từ 1 đến 3 năm","reason_join":"","job_expectation":"Trung lập","training_usefulness":"Khác xa thực tế","support_in_shift":"Trung lập","manager_presence":"Trung lập","comfortable_feedback":"Không đồng ý","kpi_level":"Khá dễ đạt","kpi_pressure":"Hoàn toàn đồng ý","income_worth":"Đồng ý","training_readiness":"Đồng ý","satisfied_benefit":"Phụ cấp đi lại hoặc ăn uống","lunch_time":"Đồng ý","after_work_energy":"Rất phù hợp","family_support":"Đồng ý","motivation":"Môi trường làm việc","daily_difficulties":"","wanted_change":"Cách tính KPI và thưởng minh bạch hơn","tenure":"Trên 3 năm"},{"gender":"Nam","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã kết hôn, chưa có con","commute_time":"31 đến 45 phút","sales_experience":"Có, từ 1 đến 3 năm","reason_join":"","job_expectation":"Không đồng ý","training_usefulness":"Hoàn toàn khớp với thực tế","support_in_shift":"Đồng ý","manager_presence":"Không đồng ý","comfortable_feedback":"Trung lập","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Không đồng ý","income_worth":"Hoàn toàn không đồng ý","training_readiness":"Hoàn toàn đồng ý","satisfied_benefit":"BHYT;Đồng phục được cấp","lunch_time":"Trung lập","after_work_energy":"Rất phù hợp","family_support":"Trung lập","motivation":"Môi trường làm việc;Hình ảnh thương hiệu","daily_difficulties":"Chạy đủ số KPI vào cuối tháng;Tiếp khách liên tục suốt ca, gần như không có lúc ngưng;Bị kiểm tra kiến thức sản phẩm định kỳ;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Trên 3 năm"},{"gender":"Nam","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã có con","commute_time":"46 đến 60 phút","sales_experience":"Có, từ 1 đến 3 năm","reason_join":"Môi trường làm việc chuyên nghiệp;Không yêu cầu bằng cấp cao","job_expectation":"Không đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Trung lập","manager_presence":"Hoàn toàn đồng ý","comfortable_feedback":"Đồng ý","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Hoàn toàn đồng ý","income_worth":"Hoàn toàn không đồng ý","training_readiness":"Trung lập","satisfied_benefit":"BHYT;Chế độ thai sản","lunch_time":"Không đồng ý","after_work_energy":"Rất phù hợp","family_support":"Hoàn toàn không đồng ý","motivation":"Hình ảnh thương hiệu;Tích lũy kinh nghiệm","daily_difficulties":"Chạy đủ số KPI vào cuối tháng;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Trên 3 năm"},{"gender":"Nữ","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã kết hôn, chưa có con","commute_time":"Dưới 15 phút","sales_experience":"Trên 3 năm","reason_join":"Thương hiệu lớn, uy tín;Môi trường làm việc chuyên nghiệp","job_expectation":"Hoàn toàn không đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Hoàn toàn không đồng ý","manager_presence":"Hoàn toàn đồng ý","comfortable_feedback":"Không đồng ý","kpi_level":"Khá dễ đạt","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Hoàn toàn không đồng ý","training_readiness":"Trung lập","satisfied_benefit":"Phụ cấp đi lại hoặc ăn uống;Chế độ thai sản","lunch_time":"Hoàn toàn không đồng ý","after_work_energy":"Tương đối ổn","family_support":"Không đồng ý","motivation":"Hình ảnh thương hiệu;Tích lũy kinh nghiệm","daily_difficulties":"Bị kiểm tra kiến thức sản phẩm định kỳ","wanted_change":"Không có ý kiến / Hài lòng;Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Dưới 6 tháng"},{"gender":"Nữ","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã kết hôn, chưa có con","commute_time":"31 đến 45 phút","sales_experience":"Trên 3 năm","reason_join":"Lương và thu nhập tốt;Môi trường làm việc chuyên nghiệp","job_expectation":"Hoàn toàn đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Trung lập","manager_presence":"Hoàn toàn đồng ý","comfortable_feedback":"Trung lập","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Hoàn toàn đồng ý","training_readiness":"Hoàn toàn đồng ý","satisfied_benefit":"Thưởng lễ và thưởng KPI;Đồng phục được cấp;Chế độ thai sản","lunch_time":"Hoàn toàn đồng ý","after_work_energy":"Khó sắp xếp, ảnh hưởng nhiều đến cuộc sống","family_support":"Trung lập","motivation":"Lương thưởng;Môi trường làm việc;Tích lũy kinh nghiệm","daily_difficulties":"Xử lý những khách hàng khó hoặc phàn nàn;Chạy đủ số KPI vào cuối tháng;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Cách tính KPI và thưởng minh bạch hơn","tenure":"Trên 3 năm"},{"gender":"Nam","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Độc thân","commute_time":"Dưới 15 phút","sales_experience":"Trên 3 năm","reason_join":"Thương hiệu lớn, uy tín;Môi trường làm việc chuyên nghiệp;Gần nhà","job_expectation":"Không đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Đồng ý","manager_presence":"Đồng ý","comfortable_feedback":"Hoàn toàn đồng ý","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Trung lập","training_readiness":"Hoàn toàn không đồng ý","satisfied_benefit":"Thưởng sinh nhật công ty;Đồng phục được cấp","lunch_time":"Hoàn toàn không đồng ý","after_work_energy":"Rất phù hợp","family_support":"Hoàn toàn không đồng ý","motivation":"Lương thưởng;Môi trường làm việc;Hình ảnh thương hiệu","daily_difficulties":"Tiếp khách liên tục suốt ca, gần như không có lúc ngưng;Bị kiểm tra kiến thức sản phẩm định kỳ;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn","tenure":"Dưới 6 tháng"},{"gender":"Nữ","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã kết hôn, chưa có con","commute_time":"15 đến 30 phút","sales_experience":"Trên 3 năm","reason_join":"Môi trường làm việc chuyên nghiệp;Không yêu cầu bằng cấp cao","job_expectation":"Đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Trung lập","manager_presence":"Đồng ý","comfortable_feedback":"Trung lập","kpi_level":"Khá dễ đạt","kpi_pressure":"Đồng ý","income_worth":"Đồng ý","training_readiness":"Đồng ý","satisfied_benefit":"BHYT;Đồng phục được cấp;Chế độ thai sản","lunch_time":"Đồng ý","after_work_energy":"Tương đối ổn","family_support":"Đồng ý","motivation":"Cơ hội thăng tiến","daily_difficulties":"","wanted_change":"Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"1 - 3 năm"},{"gender":"Nam","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Độc thân","commute_time":"15 đến 30 phút","sales_experience":"Trên 3 năm","reason_join":"Lương và thu nhập tốt;Môi trường làm việc chuyên nghiệp","job_expectation":"Trung lập","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Trung lập","manager_presence":"Không đồng ý","comfortable_feedback":"Hoàn toàn không đồng ý","kpi_level":"Hơi cao nhưng vẫn cố được","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Không đồng ý","training_readiness":"Đồng ý","satisfied_benefit":"Thưởng lễ và thưởng KPI;BHYT;Đồng phục được cấp;Phụ cấp đi lại hoặc ăn uống","lunch_time":"Không đồng ý","after_work_energy":"Rất phù hợp","family_support":"Hoàn toàn đồng ý","motivation":"Môi trường làm việc;Hình ảnh thương hiệu","daily_difficulties":"Chạy đủ số KPI vào cuối tháng;Bị kiểm tra kiến thức sản phẩm định kỳ;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn","tenure":"Dưới 6 tháng"},{"gender":"Nữ","age":"Trên 30 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Đã có con","commute_time":"31 đến 45 phút","sales_experience":"Trên 3 năm","reason_join":"Thương hiệu lớn, uy tín","job_expectation":"Trung lập","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Không đồng ý","manager_presence":"Đồng ý","comfortable_feedback":"Hoàn toàn không đồng ý","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Hoàn toàn không đồng ý","training_readiness":"Trung lập","satisfied_benefit":"Thưởng lễ và thưởng KPI","lunch_time":"Không đồng ý","after_work_energy":"Khó sắp xếp, ảnh hưởng nhiều đến cuộc sống","family_support":"Hoàn toàn đồng ý","motivation":"Hình ảnh thương hiệu","daily_difficulties":"Xử lý những khách hàng khó hoặc phàn nàn;Tiếp khách liên tục suốt ca, gần như không có lúc ngưng;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn","tenure":"Trên 3 năm"},{"gender":"Nữ","age":"Trên 30 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã có con","commute_time":"31 đến 45 phút","sales_experience":"Chưa, đây là lần đầu","reason_join":"Lương và thu nhập tốt;Thương hiệu lớn, uy tín;Môi trường làm việc chuyên nghiệp","job_expectation":"Trung lập","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Trung lập","manager_presence":"Đồng ý","comfortable_feedback":"Hoàn toàn không đồng ý","kpi_level":"Hơi cao nhưng vẫn cố được","kpi_pressure":"Không đồng ý","income_worth":"Không đồng ý","training_readiness":"Không đồng ý","satisfied_benefit":"BHYT","lunch_time":"Đồng ý","after_work_energy":"Khó sắp xếp, ảnh hưởng nhiều đến cuộc sống","family_support":"Hoàn toàn đồng ý","motivation":"Môi trường làm việc","daily_difficulties":"Bị kiểm tra kiến thức sản phẩm định kỳ","wanted_change":"Không có ý kiến / Hài lòng;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Trên 3 năm"},{"gender":"Nữ","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã có con","commute_time":"15 đến 30 phút","sales_experience":"Trên 3 năm","reason_join":"Thương hiệu lớn, uy tín;Thích trang sức và tiếp xúc khách hàng","job_expectation":"Hoàn toàn đồng ý","training_usefulness":"Hoàn toàn khớp với thực tế","support_in_shift":"Hoàn toàn không đồng ý","manager_presence":"Hoàn toàn đồng ý","comfortable_feedback":"Không đồng ý","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Đồng ý","income_worth":"Đồng ý","training_readiness":"Đồng ý","satisfied_benefit":"","lunch_time":"Hoàn toàn đồng ý","after_work_energy":"Tương đối ổn","family_support":"Trung lập","motivation":"Lương thưởng;Môi trường làm việc;Hình ảnh thương hiệu;Cơ hội thăng tiến","daily_difficulties":"Chạy đủ số KPI vào cuối tháng;Tiếp khách liên tục suốt ca, gần như không có lúc ngưng","wanted_change":"Không có ý kiến / Hài lòng;Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn","tenure":"Dưới 6 tháng"},{"gender":"Nữ","age":"Từ 22 -25 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã kết hôn, chưa có con","commute_time":"31 đến 45 phút","sales_experience":"Có, từ 1 đến 3 năm","reason_join":"Thương hiệu lớn, uy tín;Thích trang sức và tiếp xúc khách hàng;Môi trường làm việc chuyên nghiệp","job_expectation":"Đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Hoàn toàn đồng ý","manager_presence":"Hoàn toàn không đồng ý","comfortable_feedback":"Không đồng ý","kpi_level":"Khá dễ đạt","kpi_pressure":"Không đồng ý","income_worth":"Không đồng ý","training_readiness":"Không đồng ý","satisfied_benefit":"BHYT","lunch_time":"Đồng ý","after_work_energy":"Tương đối ổn","family_support":"Đồng ý","motivation":"Lương thưởng;Cơ hội thăng tiến;Đồng nghiệp thân thiện","daily_difficulties":"Tiếp khách liên tục suốt ca, gần như không có lúc ngưng","wanted_change":"Không có ý kiến / Hài lòng;Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Dưới 6 tháng"},{"gender":"Nam","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Độc thân","commute_time":"Dưới 15 phút","sales_experience":"Có, từ 1 đến 3 năm","reason_join":"Môi trường làm việc chuyên nghiệp","job_expectation":"Đồng ý","training_usefulness":"Đôi khi có thể áp dụng trong thực tế","support_in_shift":"Đồng ý","manager_presence":"Không đồng ý","comfortable_feedback":"Không đồng ý","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Trung lập","income_worth":"Hoàn toàn không đồng ý","training_readiness":"Hoàn toàn đồng ý","satisfied_benefit":"BHYT;Chế độ thai sản","lunch_time":"Không đồng ý","after_work_energy":"Tương đối ổn","family_support":"Hoàn toàn không đồng ý","motivation":"Môi trường làm việc;Hình ảnh thương hiệu","daily_difficulties":"Tiếp khách liên tục suốt ca, gần như không có lúc ngưng","wanted_change":"Không có ý kiến / Hài lòng;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Dưới 6 tháng"},{"gender":"Nam","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Độc thân","commute_time":"Dưới 15 phút","sales_experience":"Chưa, đây là lần đầu","reason_join":"Lương và thu nhập tốt;Thích trang sức và tiếp xúc khách hàng;Môi trường làm việc chuyên nghiệp;Gần nhà;Không yêu cầu bằng cấp cao","job_expectation":"Trung lập","training_usefulness":"Hoàn toàn khớp với thực tế","support_in_shift":"Không đồng ý","manager_presence":"Hoàn toàn đồng ý","comfortable_feedback":"Hoàn toàn không đồng ý","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Không đồng ý","income_worth":"Trung lập","training_readiness":"Không đồng ý","satisfied_benefit":"Thưởng lễ và thưởng KPI;Phụ cấp đi lại hoặc ăn uống","lunch_time":"Không đồng ý","after_work_energy":"Khó sắp xếp, ảnh hưởng nhiều đến cuộc sống","family_support":"Hoàn toàn không đồng ý","motivation":"Lương thưởng;Tích lũy kinh nghiệm","daily_difficulties":"Bị kiểm tra kiến thức sản phẩm định kỳ","wanted_change":"Không có ý kiến / Hài lòng;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Dưới 6 tháng"},{"gender":"Nữ","age":"Trên 30 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Đã kết hôn, chưa có con","commute_time":"46 đến 60 phút","sales_experience":"Có, dưới 1 năm","reason_join":"Môi trường làm việc chuyên nghiệp","job_expectation":"Không đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Hoàn toàn đồng ý","manager_presence":"Hoàn toàn đồng ý","comfortable_feedback":"Không đồng ý","kpi_level":"Hơi cao nhưng vẫn cố được","kpi_pressure":"Hoàn toàn đồng ý","income_worth":"Không đồng ý","training_readiness":"Không đồng ý","satisfied_benefit":"Chế độ nghỉ phép","lunch_time":"Đồng ý","after_work_energy":"Có đôi lúc bất tiện","family_support":"Không đồng ý","motivation":"Hình ảnh thương hiệu;Tích lũy kinh nghiệm","daily_difficulties":"","wanted_change":"Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Trên 3 năm"},{"gender":"Nữ","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã kết hôn, chưa có con","commute_time":"Dưới 15 phút","sales_experience":"Trên 3 năm","reason_join":"Môi trường làm việc chuyên nghiệp;Gần nhà;Không yêu cầu bằng cấp cao","job_expectation":"Không đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Đồng ý","manager_presence":"Hoàn toàn đồng ý","comfortable_feedback":"Hoàn toàn đồng ý","kpi_level":"Khá dễ đạt","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Đồng ý","training_readiness":"Không đồng ý","satisfied_benefit":"Thưởng lễ và thưởng KPI;Phụ cấp đi lại hoặc ăn uống","lunch_time":"Đồng ý","after_work_energy":"Tương đối ổn","family_support":"Đồng ý","motivation":"Tích lũy kinh nghiệm;Đồng nghiệp thân thiện","daily_difficulties":"Xử lý những khách hàng khó hoặc phàn nàn;Bị kiểm tra kiến thức sản phẩm định kỳ","wanted_change":"Không có ý kiến / Hài lòng;Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn","tenure":"Dưới 6 tháng"},{"gender":"Nữ","age":"Từ 22 -25 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã kết hôn, chưa có con","commute_time":"Dưới 15 phút","sales_experience":"Có, từ 1 đến 3 năm","reason_join":"Lương và thu nhập tốt;Thương hiệu lớn, uy tín","job_expectation":"Không đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Trung lập","manager_presence":"Hoàn toàn không đồng ý","comfortable_feedback":"Hoàn toàn đồng ý","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Không đồng ý","training_readiness":"Hoàn toàn không đồng ý","satisfied_benefit":"Thưởng lễ và thưởng KPI;Đồng phục được cấp;Chế độ thai sản","lunch_time":"Đồng ý","after_work_energy":"Rất phù hợp","family_support":"Hoàn toàn đồng ý","motivation":"Lương thưởng;Môi trường làm việc;Hình ảnh thương hiệu","daily_difficulties":"Xử lý những khách hàng khó hoặc phàn nàn;Bị kiểm tra kiến thức sản phẩm định kỳ;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn","tenure":"1 - 3 năm"},{"gender":"Nam","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Độc thân","commute_time":"46 đến 60 phút","sales_experience":"Có, từ 1 đến 3 năm","reason_join":"Lương và thu nhập tốt;Thích trang sức và tiếp xúc khách hàng;Không yêu cầu bằng cấp cao","job_expectation":"Hoàn toàn không đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Đồng ý","manager_presence":"Không đồng ý","comfortable_feedback":"Đồng ý","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Trung lập","income_worth":"Đồng ý","training_readiness":"Hoàn toàn đồng ý","satisfied_benefit":"Đồng phục được cấp;Chế độ thai sản","lunch_time":"Đồng ý","after_work_energy":"Khó sắp xếp, ảnh hưởng nhiều đến cuộc sống","family_support":"Trung lập","motivation":"Lương thưởng;Hình ảnh thương hiệu;Đồng nghiệp thân thiện","daily_difficulties":"Xử lý những khách hàng khó hoặc phàn nàn;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"6 tháng - 1 năm"},{"gender":"Nam","age":"Từ 22 -25 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã kết hôn, chưa có con","commute_time":"31 đến 45 phút","sales_experience":"Trên 3 năm","reason_join":"Lương và thu nhập tốt;Gần nhà;Không yêu cầu bằng cấp cao","job_expectation":"Không đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Không đồng ý","manager_presence":"Không đồng ý","comfortable_feedback":"Đồng ý","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Hoàn toàn không đồng ý","training_readiness":"Không đồng ý","satisfied_benefit":"BHYT;Thưởng sinh nhật công ty;Đồng phục được cấp;Chế độ thai sản","lunch_time":"Hoàn toàn không đồng ý","after_work_energy":"Tương đối ổn","family_support":"Hoàn toàn đồng ý","motivation":"Lương thưởng;Môi trường làm việc","daily_difficulties":"","wanted_change":"Không có ý kiến / Hài lòng;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Dưới 6 tháng"},{"gender":"Nữ","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Đã kết hôn, chưa có con","commute_time":"31 đến 45 phút","sales_experience":"Chưa, đây là lần đầu","reason_join":"Thích trang sức và tiếp xúc khách hàng;Môi trường làm việc chuyên nghiệp","job_expectation":"Hoàn toàn không đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Hoàn toàn không đồng ý","manager_presence":"Không đồng ý","comfortable_feedback":"Không đồng ý","kpi_level":"Khá dễ đạt","kpi_pressure":"Hoàn toàn đồng ý","income_worth":"Đồng ý","training_readiness":"Trung lập","satisfied_benefit":"Thưởng sinh nhật công ty;Chế độ nghỉ phép","lunch_time":"Không đồng ý","after_work_energy":"Rất phù hợp","family_support":"Đồng ý","motivation":"Tích lũy kinh nghiệm","daily_difficulties":"Tiếp khách liên tục suốt ca, gần như không có lúc ngưng","wanted_change":"Không có ý kiến / Hài lòng;Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"6 tháng - 1 năm"},{"gender":"Nam","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Đã có con","commute_time":"Dưới 15 phút","sales_experience":"Trên 3 năm","reason_join":"Thương hiệu lớn, uy tín;Gần nhà","job_expectation":"Trung lập","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Hoàn toàn không đồng ý","manager_presence":"Đồng ý","comfortable_feedback":"Đồng ý","kpi_level":"Hơi cao nhưng vẫn cố được","kpi_pressure":"Không đồng ý","income_worth":"Trung lập","training_readiness":"Đồng ý","satisfied_benefit":"Thưởng lễ và thưởng KPI;Đồng phục được cấp;Phụ cấp đi lại hoặc ăn uống;Chế độ thai sản","lunch_time":"Trung lập","after_work_energy":"Rất phù hợp","family_support":"Không đồng ý","motivation":"Môi trường làm việc;Hình ảnh thương hiệu;Cơ hội thăng tiến","daily_difficulties":"Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Trên 3 năm"},{"gender":"Nữ","age":"Trên 30 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Độc thân","commute_time":"46 đến 60 phút","sales_experience":"Trên 3 năm","reason_join":"Môi trường làm việc chuyên nghiệp","job_expectation":"Trung lập","training_usefulness":"Đôi khi có thể áp dụng trong thực tế","support_in_shift":"Không đồng ý","manager_presence":"Hoàn toàn không đồng ý","comfortable_feedback":"Không đồng ý","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Đồng ý","training_readiness":"Hoàn toàn không đồng ý","satisfied_benefit":"Thưởng lễ và thưởng KPI;Đồng phục được cấp;Chế độ thai sản","lunch_time":"Đồng ý","after_work_energy":"Khó sắp xếp, ảnh hưởng nhiều đến cuộc sống","family_support":"Không đồng ý","motivation":"Lương thưởng","daily_difficulties":"Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Trên 3 năm"},{"gender":"Nữ","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã có con","commute_time":"Dưới 15 phút","sales_experience":"Trên 3 năm","reason_join":"Môi trường làm việc chuyên nghiệp;Không yêu cầu bằng cấp cao","job_expectation":"Hoàn toàn đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Đồng ý","manager_presence":"Trung lập","comfortable_feedback":"Trung lập","kpi_level":"Hơi cao nhưng vẫn cố được","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Hoàn toàn không đồng ý","training_readiness":"Đồng ý","satisfied_benefit":"Thưởng sinh nhật công ty;Phụ cấp đi lại hoặc ăn uống","lunch_time":"Đồng ý","after_work_energy":"Tương đối ổn","family_support":"Trung lập","motivation":"Hình ảnh thương hiệu","daily_difficulties":"Tiếp khách liên tục suốt ca, gần như không có lúc ngưng","wanted_change":"Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn","tenure":"Dưới 6 tháng"},{"gender":"Nữ","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã kết hôn, chưa có con","commute_time":"46 đến 60 phút","sales_experience":"Trên 3 năm","reason_join":"Thương hiệu lớn, uy tín","job_expectation":"Hoàn toàn không đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Trung lập","manager_presence":"Hoàn toàn không đồng ý","comfortable_feedback":"Hoàn toàn không đồng ý","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Đồng ý","income_worth":"Đồng ý","training_readiness":"Trung lập","satisfied_benefit":"BHYT","lunch_time":"Hoàn toàn không đồng ý","after_work_energy":"Rất phù hợp","family_support":"Không đồng ý","motivation":"Môi trường làm việc;Tích lũy kinh nghiệm;Đồng nghiệp thân thiện","daily_difficulties":"Chạy đủ số KPI vào cuối tháng;Bị kiểm tra kiến thức sản phẩm định kỳ","wanted_change":"Không có ý kiến / Hài lòng;Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Trên 3 năm"},{"gender":"Nam","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã có con","commute_time":"31 đến 45 phút","sales_experience":"Có, dưới 1 năm","reason_join":"Môi trường làm việc chuyên nghiệp","job_expectation":"Hoàn toàn đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Hoàn toàn không đồng ý","manager_presence":"Hoàn toàn đồng ý","comfortable_feedback":"Trung lập","kpi_level":"Hơi cao nhưng vẫn cố được","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Đồng ý","training_readiness":"Không đồng ý","satisfied_benefit":"Đồng phục được cấp","lunch_time":"Đồng ý","after_work_energy":"Khó sắp xếp, ảnh hưởng nhiều đến cuộc sống","family_support":"Hoàn toàn không đồng ý","motivation":"Lương thưởng;Đồng nghiệp thân thiện","daily_difficulties":"Chạy đủ số KPI vào cuối tháng","wanted_change":"Không có ý kiến / Hài lòng;Cách tính KPI và thưởng minh bạch hơn","tenure":"Trên 3 năm"},{"gender":"Nam","age":"Trên 30 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã có con","commute_time":"Dưới 15 phút","sales_experience":"Chưa, đây là lần đầu","reason_join":"Môi trường làm việc chuyên nghiệp","job_expectation":"Trung lập","training_usefulness":"Hoàn toàn khớp với thực tế","support_in_shift":"Hoàn toàn không đồng ý","manager_presence":"Hoàn toàn không đồng ý","comfortable_feedback":"Không đồng ý","kpi_level":"Khá dễ đạt","kpi_pressure":"Hoàn toàn đồng ý","income_worth":"Không đồng ý","training_readiness":"Không đồng ý","satisfied_benefit":"Thưởng sinh nhật công ty;Đồng phục được cấp;Chế độ thai sản","lunch_time":"Hoàn toàn đồng ý","after_work_energy":"Có đôi lúc bất tiện","family_support":"Trung lập","motivation":"Môi trường làm việc;Đồng nghiệp thân thiện","daily_difficulties":"Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Trên 3 năm"},{"gender":"Nữ","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp Đại học trở lên","marital_status":"Đã kết hôn, chưa có con","commute_time":"Dưới 15 phút","sales_experience":"Trên 3 năm","reason_join":"Lương và thu nhập tốt;Thương hiệu lớn, uy tín;Không yêu cầu bằng cấp cao","job_expectation":"Không đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Không đồng ý","manager_presence":"Không đồng ý","comfortable_feedback":"Hoàn toàn không đồng ý","kpi_level":"Hơi cao nhưng vẫn cố được","kpi_pressure":"Trung lập","income_worth":"Không đồng ý","training_readiness":"Trung lập","satisfied_benefit":"BHYT;Chế độ nghỉ phép;Đồng phục được cấp;Phụ cấp đi lại hoặc ăn uống;Chế độ thai sản","lunch_time":"Trung lập","after_work_energy":"Có đôi lúc bất tiện","family_support":"Trung lập","motivation":"Lương thưởng;Tích lũy kinh nghiệm","daily_difficulties":"Chạy đủ số KPI vào cuối tháng","wanted_change":"Không có ý kiến / Hài lòng;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Dưới 6 tháng"},{"gender":"Nữ","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Độc thân","commute_time":"15 đến 30 phút","sales_experience":"Chưa, đây là lần đầu","reason_join":"Lương và thu nhập tốt;Môi trường làm việc chuyên nghiệp;Không yêu cầu bằng cấp cao","job_expectation":"Hoàn toàn đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Không đồng ý","manager_presence":"Đồng ý","comfortable_feedback":"Hoàn toàn không đồng ý","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Đồng ý","income_worth":"Trung lập","training_readiness":"Đồng ý","satisfied_benefit":"Thưởng lễ và thưởng KPI;BHYT;Đồng phục được cấp","lunch_time":"Không đồng ý","after_work_energy":"Có đôi lúc bất tiện","family_support":"Hoàn toàn không đồng ý","motivation":"Môi trường làm việc;Hình ảnh thương hiệu;Tích lũy kinh nghiệm","daily_difficulties":"Bị kiểm tra kiến thức sản phẩm định kỳ;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Trên 3 năm"},{"gender":"Nữ","age":"Trên 30 tuổi","education":"Đã tốt nghiệp Đại học trở lên","marital_status":"Đã có con","commute_time":"46 đến 60 phút","sales_experience":"Trên 3 năm","reason_join":"Lương và thu nhập tốt;Thương hiệu lớn, uy tín;Gần nhà","job_expectation":"Đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Đồng ý","manager_presence":"Hoàn toàn không đồng ý","comfortable_feedback":"Đồng ý","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Hoàn toàn đồng ý","income_worth":"Hoàn toàn không đồng ý","training_readiness":"Hoàn toàn không đồng ý","satisfied_benefit":"Thưởng sinh nhật công ty;Chế độ nghỉ phép;Phụ cấp đi lại hoặc ăn uống;Chế độ thai sản","lunch_time":"Đồng ý","after_work_energy":"Tương đối ổn","family_support":"Đồng ý","motivation":"Lương thưởng;Môi trường làm việc;Hình ảnh thương hiệu;Tích lũy kinh nghiệm","daily_difficulties":"Chạy đủ số KPI vào cuối tháng;Tiếp khách liên tục suốt ca, gần như không có lúc ngưng","wanted_change":"Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Dưới 6 tháng"},{"gender":"Nữ","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã có con","commute_time":"Trên 60 phút","sales_experience":"Trên 3 năm","reason_join":"Lương và thu nhập tốt;Thương hiệu lớn, uy tín;Môi trường làm việc chuyên nghiệp","job_expectation":"Hoàn toàn không đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Trung lập","manager_presence":"Hoàn toàn đồng ý","comfortable_feedback":"Trung lập","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Đồng ý","income_worth":"Không đồng ý","training_readiness":"Không đồng ý","satisfied_benefit":"BHYT;Đồng phục được cấp","lunch_time":"Không đồng ý","after_work_energy":"Khó sắp xếp, ảnh hưởng nhiều đến cuộc sống","family_support":"Đồng ý","motivation":"Môi trường làm việc","daily_difficulties":"Tiếp khách liên tục suốt ca, gần như không có lúc ngưng;Bị kiểm tra kiến thức sản phẩm định kỳ","wanted_change":"Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn","tenure":"1 - 3 năm"},{"gender":"Nữ","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã có con","commute_time":"Dưới 15 phút","sales_experience":"Trên 3 năm","reason_join":"Thích trang sức và tiếp xúc khách hàng","job_expectation":"Không đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Không đồng ý","manager_presence":"Trung lập","comfortable_feedback":"Không đồng ý","kpi_level":"Hơi cao nhưng vẫn cố được","kpi_pressure":"Đồng ý","income_worth":"Không đồng ý","training_readiness":"Không đồng ý","satisfied_benefit":"BHYT;Chế độ nghỉ phép","lunch_time":"Trung lập","after_work_energy":"Có đôi lúc bất tiện","family_support":"Hoàn toàn không đồng ý","motivation":"Môi trường làm việc;Tích lũy kinh nghiệm","daily_difficulties":"Tiếp khách liên tục suốt ca, gần như không có lúc ngưng","wanted_change":"Không có ý kiến / Hài lòng;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"6 tháng - 1 năm"},{"gender":"Nữ","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã kết hôn, chưa có con","commute_time":"Dưới 15 phút","sales_experience":"Trên 3 năm","reason_join":"Thương hiệu lớn, uy tín;Thích trang sức và tiếp xúc khách hàng","job_expectation":"Đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Đồng ý","manager_presence":"Trung lập","comfortable_feedback":"Đồng ý","kpi_level":"Hơi cao nhưng vẫn cố được","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Hoàn toàn đồng ý","training_readiness":"Đồng ý","satisfied_benefit":"Đồng phục được cấp;Chế độ thai sản","lunch_time":"Không đồng ý","after_work_energy":"Có đôi lúc bất tiện","family_support":"Đồng ý","motivation":"Môi trường làm việc;Tích lũy kinh nghiệm","daily_difficulties":"Chạy đủ số KPI vào cuối tháng;Bị kiểm tra kiến thức sản phẩm định kỳ;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Dưới 6 tháng"},{"gender":"Nữ","age":"Từ 22 -25 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã kết hôn, chưa có con","commute_time":"Dưới 15 phút","sales_experience":"Trên 3 năm","reason_join":"Thích trang sức và tiếp xúc khách hàng;Môi trường làm việc chuyên nghiệp;Gần nhà;Không yêu cầu bằng cấp cao","job_expectation":"Không đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Trung lập","manager_presence":"Trung lập","comfortable_feedback":"Hoàn toàn đồng ý","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Không đồng ý","income_worth":"Trung lập","training_readiness":"Không đồng ý","satisfied_benefit":"Đồng phục được cấp","lunch_time":"Trung lập","after_work_energy":"Có đôi lúc bất tiện","family_support":"Hoàn toàn không đồng ý","motivation":"Môi trường làm việc;Hình ảnh thương hiệu","daily_difficulties":"","wanted_change":"Không có ý kiến / Hài lòng;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Trên 3 năm"},{"gender":"Nam","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Độc thân","commute_time":"Dưới 15 phút","sales_experience":"Có, dưới 1 năm","reason_join":"Môi trường làm việc chuyên nghiệp;Không yêu cầu bằng cấp cao","job_expectation":"Trung lập","training_usefulness":"Khác xa thực tế","support_in_shift":"Hoàn toàn đồng ý","manager_presence":"Trung lập","comfortable_feedback":"Không đồng ý","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Trung lập","training_readiness":"Trung lập","satisfied_benefit":"Đồng phục được cấp;Phụ cấp đi lại hoặc ăn uống","lunch_time":"Không đồng ý","after_work_energy":"Rất phù hợp","family_support":"Đồng ý","motivation":"Hình ảnh thương hiệu;Tích lũy kinh nghiệm;Cơ hội thăng tiến;Đồng nghiệp thân thiện","daily_difficulties":"Chạy đủ số KPI vào cuối tháng;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"","tenure":"Dưới 6 tháng"},{"gender":"Nữ","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Đã có con","commute_time":"Trên 60 phút","sales_experience":"Chưa, đây là lần đầu","reason_join":"Môi trường làm việc chuyên nghiệp","job_expectation":"Đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Hoàn toàn đồng ý","manager_presence":"Hoàn toàn đồng ý","comfortable_feedback":"Hoàn toàn đồng ý","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Đồng ý","income_worth":"Đồng ý","training_readiness":"Hoàn toàn không đồng ý","satisfied_benefit":"BHYT;Thưởng sinh nhật công ty;Phụ cấp đi lại hoặc ăn uống","lunch_time":"Hoàn toàn không đồng ý","after_work_energy":"Rất phù hợp","family_support":"Không đồng ý","motivation":"Lương thưởng;Hình ảnh thương hiệu;Tích lũy kinh nghiệm","daily_difficulties":"Bị kiểm tra kiến thức sản phẩm định kỳ;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn","tenure":"Trên 3 năm"},{"gender":"Nữ","age":"Từ 22 -25 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Độc thân","commute_time":"31 đến 45 phút","sales_experience":"Trên 3 năm","reason_join":"Môi trường làm việc chuyên nghiệp;Gần nhà","job_expectation":"Không đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Hoàn toàn đồng ý","manager_presence":"Hoàn toàn không đồng ý","comfortable_feedback":"Không đồng ý","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Không đồng ý","income_worth":"Trung lập","training_readiness":"Hoàn toàn đồng ý","satisfied_benefit":"BHYT;Thưởng sinh nhật công ty;Chế độ nghỉ phép","lunch_time":"Hoàn toàn không đồng ý","after_work_energy":"Khó sắp xếp, ảnh hưởng nhiều đến cuộc sống","family_support":"Trung lập","motivation":"Môi trường làm việc;Tích lũy kinh nghiệm;Đồng nghiệp thân thiện","daily_difficulties":"","wanted_change":"Cách tính KPI và thưởng minh bạch hơn","tenure":"6 tháng - 1 năm"},{"gender":"Nữ","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Độc thân","commute_time":"Trên 60 phút","sales_experience":"Chưa, đây là lần đầu","reason_join":"Thích trang sức và tiếp xúc khách hàng;Không yêu cầu bằng cấp cao","job_expectation":"Hoàn toàn đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Trung lập","manager_presence":"Trung lập","comfortable_feedback":"Không đồng ý","kpi_level":"Khá dễ đạt","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Đồng ý","training_readiness":"Trung lập","satisfied_benefit":"Thưởng sinh nhật công ty;Đồng phục được cấp","lunch_time":"Trung lập","after_work_energy":"Rất phù hợp","family_support":"Trung lập","motivation":"Hình ảnh thương hiệu;Tích lũy kinh nghiệm","daily_difficulties":"Chạy đủ số KPI vào cuối tháng;Tiếp khách liên tục suốt ca, gần như không có lúc ngưng;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn","tenure":"6 tháng - 1 năm"},{"gender":"Nữ","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Đã có con","commute_time":"46 đến 60 phút","sales_experience":"Có, từ 1 đến 3 năm","reason_join":"Gần nhà;Không yêu cầu bằng cấp cao","job_expectation":"Không đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Không đồng ý","manager_presence":"Đồng ý","comfortable_feedback":"Đồng ý","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Trung lập","income_worth":"Hoàn toàn đồng ý","training_readiness":"Không đồng ý","satisfied_benefit":"","lunch_time":"Đồng ý","after_work_energy":"Tương đối ổn","family_support":"Hoàn toàn không đồng ý","motivation":"Hình ảnh thương hiệu;Đồng nghiệp thân thiện","daily_difficulties":"Xử lý những khách hàng khó hoặc phàn nàn;Tiếp khách liên tục suốt ca, gần như không có lúc ngưng;Bị kiểm tra kiến thức sản phẩm định kỳ","wanted_change":"Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Dưới 6 tháng"},{"gender":"Nữ","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã có con","commute_time":"46 đến 60 phút","sales_experience":"Chưa, đây là lần đầu","reason_join":"Lương và thu nhập tốt;Thích trang sức và tiếp xúc khách hàng;Môi trường làm việc chuyên nghiệp;Gần nhà;Không yêu cầu bằng cấp cao","job_expectation":"Hoàn toàn đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Hoàn toàn không đồng ý","manager_presence":"Hoàn toàn không đồng ý","comfortable_feedback":"Trung lập","kpi_level":"Hơi cao nhưng vẫn cố được","kpi_pressure":"Đồng ý","income_worth":"Không đồng ý","training_readiness":"Không đồng ý","satisfied_benefit":"BHYT;Phụ cấp đi lại hoặc ăn uống","lunch_time":"Trung lập","after_work_energy":"Khó sắp xếp, ảnh hưởng nhiều đến cuộc sống","family_support":"Không đồng ý","motivation":"Môi trường làm việc;Hình ảnh thương hiệu;Tích lũy kinh nghiệm;Đồng nghiệp thân thiện","daily_difficulties":"Xử lý những khách hàng khó hoặc phàn nàn;Bị kiểm tra kiến thức sản phẩm định kỳ;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Trên 3 năm"},{"gender":"Nam","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Độc thân","commute_time":"15 đến 30 phút","sales_experience":"Có, từ 1 đến 3 năm","reason_join":"Không yêu cầu bằng cấp cao","job_expectation":"Hoàn toàn không đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Hoàn toàn đồng ý","manager_presence":"Hoàn toàn đồng ý","comfortable_feedback":"Trung lập","kpi_level":"Hơi cao nhưng vẫn cố được","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Đồng ý","training_readiness":"Hoàn toàn không đồng ý","satisfied_benefit":"BHYT;Đồng phục được cấp;Chế độ thai sản","lunch_time":"Hoàn toàn không đồng ý","after_work_energy":"Khó sắp xếp, ảnh hưởng nhiều đến cuộc sống","family_support":"Đồng ý","motivation":"Môi trường làm việc;Tích lũy kinh nghiệm;Đồng nghiệp thân thiện","daily_difficulties":"Bị kiểm tra kiến thức sản phẩm định kỳ;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn","tenure":"1 - 3 năm"},{"gender":"Nam","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã kết hôn, chưa có con","commute_time":"Dưới 15 phút","sales_experience":"Chưa, đây là lần đầu","reason_join":"Thích trang sức và tiếp xúc khách hàng","job_expectation":"Hoàn toàn đồng ý","training_usefulness":"Đôi khi có thể áp dụng trong thực tế","support_in_shift":"Hoàn toàn đồng ý","manager_presence":"Không đồng ý","comfortable_feedback":"Trung lập","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Hoàn toàn đồng ý","income_worth":"Trung lập","training_readiness":"Hoàn toàn không đồng ý","satisfied_benefit":"Thưởng lễ và thưởng KPI;BHYT;Thưởng sinh nhật công ty;Đồng phục được cấp;Chế độ thai sản","lunch_time":"Đồng ý","after_work_energy":"Tương đối ổn","family_support":"Đồng ý","motivation":"Lương thưởng;Môi trường làm việc;Hình ảnh thương hiệu;Tích lũy kinh nghiệm;Cơ hội thăng tiến;Đồng nghiệp thân thiện","daily_difficulties":"Tiếp khách liên tục suốt ca, gần như không có lúc ngưng","wanted_change":"Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Dưới 6 tháng"},{"gender":"Nữ","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp Đại học trở lên","marital_status":"Độc thân","commute_time":"31 đến 45 phút","sales_experience":"Có, dưới 1 năm","reason_join":"Thương hiệu lớn, uy tín;Môi trường làm việc chuyên nghiệp;Gần nhà","job_expectation":"Đồng ý","training_usefulness":"Đôi khi có thể áp dụng trong thực tế","support_in_shift":"Hoàn toàn đồng ý","manager_presence":"Trung lập","comfortable_feedback":"Trung lập","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Hoàn toàn đồng ý","income_worth":"Trung lập","training_readiness":"Hoàn toàn không đồng ý","satisfied_benefit":"Đồng phục được cấp;Chế độ thai sản","lunch_time":"Đồng ý","after_work_energy":"Tương đối ổn","family_support":"Hoàn toàn không đồng ý","motivation":"Tích lũy kinh nghiệm;Cơ hội thăng tiến","daily_difficulties":"Bị kiểm tra kiến thức sản phẩm định kỳ;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Cách tính KPI và thưởng minh bạch hơn","tenure":"Dưới 6 tháng"},{"gender":"Nam","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Độc thân","commute_time":"Dưới 15 phút","sales_experience":"Có, từ 1 đến 3 năm","reason_join":"Thích trang sức và tiếp xúc khách hàng;Môi trường làm việc chuyên nghiệp","job_expectation":"Hoàn toàn đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Hoàn toàn không đồng ý","manager_presence":"Trung lập","comfortable_feedback":"Hoàn toàn đồng ý","kpi_level":"Hơi cao nhưng vẫn cố được","kpi_pressure":"Hoàn toàn đồng ý","income_worth":"Không đồng ý","training_readiness":"Hoàn toàn không đồng ý","satisfied_benefit":"BHYT","lunch_time":"Trung lập","after_work_energy":"Có đôi lúc bất tiện","family_support":"Không đồng ý","motivation":"Hình ảnh thương hiệu;Đồng nghiệp thân thiện","daily_difficulties":"Chạy đủ số KPI vào cuối tháng;Tiếp khách liên tục suốt ca, gần như không có lúc ngưng;Bị kiểm tra kiến thức sản phẩm định kỳ;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Trên 3 năm"},{"gender":"Nam","age":"Trên 30 tuổi","education":"Đã tốt nghiệp Đại học trở lên","marital_status":"Độc thân","commute_time":"31 đến 45 phút","sales_experience":"Có, từ 1 đến 3 năm","reason_join":"Thích trang sức và tiếp xúc khách hàng;Gần nhà","job_expectation":"Hoàn toàn đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Trung lập","manager_presence":"Không đồng ý","comfortable_feedback":"Không đồng ý","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Không đồng ý","income_worth":"Hoàn toàn đồng ý","training_readiness":"Hoàn toàn không đồng ý","satisfied_benefit":"Thưởng lễ và thưởng KPI","lunch_time":"Trung lập","after_work_energy":"Rất phù hợp","family_support":"Hoàn toàn không đồng ý","motivation":"Môi trường làm việc;Hình ảnh thương hiệu;Cơ hội thăng tiến","daily_difficulties":"Xử lý những khách hàng khó hoặc phàn nàn;Bị kiểm tra kiến thức sản phẩm định kỳ","wanted_change":"Không có ý kiến / Hài lòng;Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Dưới 6 tháng"},{"gender":"Nữ","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Đã kết hôn, chưa có con","commute_time":"15 đến 30 phút","sales_experience":"Có, dưới 1 năm","reason_join":"Lương và thu nhập tốt;Môi trường làm việc chuyên nghiệp","job_expectation":"Trung lập","training_usefulness":"Khác xa thực tế","support_in_shift":"Đồng ý","manager_presence":"Hoàn toàn không đồng ý","comfortable_feedback":"Hoàn toàn đồng ý","kpi_level":"Hơi cao nhưng vẫn cố được","kpi_pressure":"Đồng ý","income_worth":"Đồng ý","training_readiness":"Hoàn toàn không đồng ý","satisfied_benefit":"Phụ cấp đi lại hoặc ăn uống","lunch_time":"Hoàn toàn không đồng ý","after_work_energy":"Khó sắp xếp, ảnh hưởng nhiều đến cuộc sống","family_support":"Đồng ý","motivation":"Môi trường làm việc;Tích lũy kinh nghiệm","daily_difficulties":"","wanted_change":"Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn","tenure":"Dưới 6 tháng"},{"gender":"Nữ","age":"Trên 30 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Độc thân","commute_time":"15 đến 30 phút","sales_experience":"Chưa, đây là lần đầu","reason_join":"Lương và thu nhập tốt;Gần nhà","job_expectation":"Hoàn toàn đồng ý","training_usefulness":"Đôi khi có thể áp dụng trong thực tế","support_in_shift":"Trung lập","manager_presence":"Không đồng ý","comfortable_feedback":"Trung lập","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Hoàn toàn đồng ý","income_worth":"Không đồng ý","training_readiness":"Đồng ý","satisfied_benefit":"Thưởng lễ và thưởng KPI;BHYT","lunch_time":"Hoàn toàn không đồng ý","after_work_energy":"Rất phù hợp","family_support":"Không đồng ý","motivation":"Hình ảnh thương hiệu","daily_difficulties":"","wanted_change":"Không có ý kiến / Hài lòng","tenure":"1 - 3 năm"},{"gender":"Nam","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Độc thân","commute_time":"31 đến 45 phút","sales_experience":"Trên 3 năm","reason_join":"Môi trường làm việc chuyên nghiệp","job_expectation":"Trung lập","training_usefulness":"Khác xa thực tế","support_in_shift":"Hoàn toàn đồng ý","manager_presence":"Đồng ý","comfortable_feedback":"Hoàn toàn đồng ý","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Đồng ý","income_worth":"Không đồng ý","training_readiness":"Đồng ý","satisfied_benefit":"BHYT;Chế độ nghỉ phép;Đồng phục được cấp","lunch_time":"Hoàn toàn không đồng ý","after_work_energy":"Có đôi lúc bất tiện","family_support":"Đồng ý","motivation":"Môi trường làm việc;Tích lũy kinh nghiệm;Đồng nghiệp thân thiện","daily_difficulties":"Chạy đủ số KPI vào cuối tháng","wanted_change":"","tenure":"1 - 3 năm"},{"gender":"Nam","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Đã có con","commute_time":"15 đến 30 phút","sales_experience":"Trên 3 năm","reason_join":"Lương và thu nhập tốt;Môi trường làm việc chuyên nghiệp","job_expectation":"Không đồng ý","training_usefulness":"Đôi khi có thể áp dụng trong thực tế","support_in_shift":"Đồng ý","manager_presence":"Hoàn toàn không đồng ý","comfortable_feedback":"Trung lập","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Hoàn toàn đồng ý","income_worth":"Hoàn toàn không đồng ý","training_readiness":"Hoàn toàn không đồng ý","satisfied_benefit":"Chế độ thai sản","lunch_time":"Đồng ý","after_work_energy":"Có đôi lúc bất tiện","family_support":"Hoàn toàn không đồng ý","motivation":"Lương thưởng;Môi trường làm việc;Tích lũy kinh nghiệm","daily_difficulties":"Xử lý những khách hàng khó hoặc phàn nàn;Chạy đủ số KPI vào cuối tháng;Bị kiểm tra kiến thức sản phẩm định kỳ","wanted_change":"Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"6 tháng - 1 năm"},{"gender":"Nữ","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp Đại học trở lên","marital_status":"Đã có con","commute_time":"31 đến 45 phút","sales_experience":"Trên 3 năm","reason_join":"Lương và thu nhập tốt","job_expectation":"Hoàn toàn không đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Trung lập","manager_presence":"Không đồng ý","comfortable_feedback":"Không đồng ý","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Hoàn toàn đồng ý","income_worth":"Hoàn toàn đồng ý","training_readiness":"Không đồng ý","satisfied_benefit":"Thưởng sinh nhật công ty;Đồng phục được cấp","lunch_time":"Hoàn toàn đồng ý","after_work_energy":"Có đôi lúc bất tiện","family_support":"Hoàn toàn không đồng ý","motivation":"Lương thưởng;Môi trường làm việc;Hình ảnh thương hiệu;Tích lũy kinh nghiệm;Cơ hội thăng tiến","daily_difficulties":"Tiếp khách liên tục suốt ca, gần như không có lúc ngưng","wanted_change":"Không có ý kiến / Hài lòng;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"1 - 3 năm"},{"gender":"Nam","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Đã kết hôn, chưa có con","commute_time":"Dưới 15 phút","sales_experience":"Có, từ 1 đến 3 năm","reason_join":"Không yêu cầu bằng cấp cao","job_expectation":"Không đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Trung lập","manager_presence":"Trung lập","comfortable_feedback":"Trung lập","kpi_level":"Khá dễ đạt","kpi_pressure":"Không đồng ý","income_worth":"Đồng ý","training_readiness":"Hoàn toàn không đồng ý","satisfied_benefit":"BHYT;Chế độ nghỉ phép;Đồng phục được cấp","lunch_time":"Hoàn toàn đồng ý","after_work_energy":"Tương đối ổn","family_support":"Đồng ý","motivation":"Môi trường làm việc;Hình ảnh thương hiệu;Tích lũy kinh nghiệm","daily_difficulties":"Xử lý những khách hàng khó hoặc phàn nàn","wanted_change":"Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"6 tháng - 1 năm"},{"gender":"Nam","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Đã có con","commute_time":"15 đến 30 phút","sales_experience":"Chưa, đây là lần đầu","reason_join":"Thương hiệu lớn, uy tín;Môi trường làm việc chuyên nghiệp","job_expectation":"Đồng ý","training_usefulness":"Đôi khi có thể áp dụng trong thực tế","support_in_shift":"Đồng ý","manager_presence":"Đồng ý","comfortable_feedback":"Đồng ý","kpi_level":"Hơi cao nhưng vẫn cố được","kpi_pressure":"Đồng ý","income_worth":"Hoàn toàn không đồng ý","training_readiness":"Đồng ý","satisfied_benefit":"Đồng phục được cấp;Phụ cấp đi lại hoặc ăn uống;Chế độ thai sản","lunch_time":"Hoàn toàn đồng ý","after_work_energy":"Có đôi lúc bất tiện","family_support":"Hoàn toàn đồng ý","motivation":"Môi trường làm việc;Hình ảnh thương hiệu;Đồng nghiệp thân thiện","daily_difficulties":"Tiếp khách liên tục suốt ca, gần như không có lúc ngưng;Bị kiểm tra kiến thức sản phẩm định kỳ","wanted_change":"Không có ý kiến / Hài lòng;Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Trên 3 năm"},{"gender":"Nam","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Độc thân","commute_time":"Dưới 15 phút","sales_experience":"Chưa, đây là lần đầu","reason_join":"Môi trường làm việc chuyên nghiệp","job_expectation":"Không đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Trung lập","manager_presence":"Đồng ý","comfortable_feedback":"Hoàn toàn đồng ý","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Trung lập","income_worth":"Hoàn toàn đồng ý","training_readiness":"Hoàn toàn không đồng ý","satisfied_benefit":"BHYT;Đồng phục được cấp;Chế độ thai sản","lunch_time":"Đồng ý","after_work_energy":"Khó sắp xếp, ảnh hưởng nhiều đến cuộc sống","family_support":"Hoàn toàn đồng ý","motivation":"Hình ảnh thương hiệu","daily_difficulties":"Chạy đủ số KPI vào cuối tháng;Bị kiểm tra kiến thức sản phẩm định kỳ;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Cách tính KPI và thưởng minh bạch hơn","tenure":"Dưới 6 tháng"},{"gender":"Nam","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã kết hôn, chưa có con","commute_time":"46 đến 60 phút","sales_experience":"Có, từ 1 đến 3 năm","reason_join":"Thích trang sức và tiếp xúc khách hàng;Không yêu cầu bằng cấp cao","job_expectation":"Không đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Hoàn toàn đồng ý","manager_presence":"Hoàn toàn đồng ý","comfortable_feedback":"Đồng ý","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Hoàn toàn đồng ý","training_readiness":"Hoàn toàn không đồng ý","satisfied_benefit":"Thưởng lễ và thưởng KPI;Thưởng sinh nhật công ty;Chế độ thai sản","lunch_time":"Đồng ý","after_work_energy":"Rất phù hợp","family_support":"Trung lập","motivation":"Môi trường làm việc","daily_difficulties":"Tiếp khách liên tục suốt ca, gần như không có lúc ngưng;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"1 - 3 năm"},{"gender":"Nữ","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Độc thân","commute_time":"Dưới 15 phút","sales_experience":"Trên 3 năm","reason_join":"Lương và thu nhập tốt;Không yêu cầu bằng cấp cao","job_expectation":"Trung lập","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Hoàn toàn không đồng ý","manager_presence":"Đồng ý","comfortable_feedback":"Hoàn toàn đồng ý","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Trung lập","income_worth":"Hoàn toàn không đồng ý","training_readiness":"Đồng ý","satisfied_benefit":"Thưởng lễ và thưởng KPI;BHYT;Phụ cấp đi lại hoặc ăn uống;Chế độ thai sản","lunch_time":"Trung lập","after_work_energy":"Tương đối ổn","family_support":"Hoàn toàn đồng ý","motivation":"Lương thưởng;Hình ảnh thương hiệu;Tích lũy kinh nghiệm;Đồng nghiệp thân thiện","daily_difficulties":"Bị kiểm tra kiến thức sản phẩm định kỳ;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"6 tháng - 1 năm"},{"gender":"Nam","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã có con","commute_time":"31 đến 45 phút","sales_experience":"Có, dưới 1 năm","reason_join":"","job_expectation":"Đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Hoàn toàn đồng ý","manager_presence":"Hoàn toàn không đồng ý","comfortable_feedback":"Hoàn toàn không đồng ý","kpi_level":"Hơi cao nhưng vẫn cố được","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Đồng ý","training_readiness":"Không đồng ý","satisfied_benefit":"Thưởng lễ và thưởng KPI;Đồng phục được cấp","lunch_time":"Hoàn toàn không đồng ý","after_work_energy":"Rất phù hợp","family_support":"Hoàn toàn đồng ý","motivation":"Môi trường làm việc;Hình ảnh thương hiệu;Tích lũy kinh nghiệm;Cơ hội thăng tiến;Đồng nghiệp thân thiện","daily_difficulties":"Xử lý những khách hàng khó hoặc phàn nàn;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Cách tính KPI và thưởng minh bạch hơn","tenure":"1 - 3 năm"},{"gender":"Nữ","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã kết hôn, chưa có con","commute_time":"46 đến 60 phút","sales_experience":"Chưa, đây là lần đầu","reason_join":"Gần nhà;Không yêu cầu bằng cấp cao","job_expectation":"Hoàn toàn đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Hoàn toàn đồng ý","manager_presence":"Trung lập","comfortable_feedback":"Hoàn toàn đồng ý","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Không đồng ý","income_worth":"Hoàn toàn không đồng ý","training_readiness":"Hoàn toàn đồng ý","satisfied_benefit":"Thưởng lễ và thưởng KPI;BHYT;Thưởng sinh nhật công ty;Đồng phục được cấp;Chế độ thai sản","lunch_time":"Không đồng ý","after_work_energy":"Tương đối ổn","family_support":"Không đồng ý","motivation":"Môi trường làm việc;Tích lũy kinh nghiệm","daily_difficulties":"Tiếp khách liên tục suốt ca, gần như không có lúc ngưng;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn","tenure":"1 - 3 năm"},{"gender":"Nữ","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã có con","commute_time":"Trên 60 phút","sales_experience":"Có, từ 1 đến 3 năm","reason_join":"Thích trang sức và tiếp xúc khách hàng;Gần nhà","job_expectation":"Trung lập","training_usefulness":"Hoàn toàn khớp với thực tế","support_in_shift":"Không đồng ý","manager_presence":"Trung lập","comfortable_feedback":"Hoàn toàn không đồng ý","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Không đồng ý","income_worth":"Hoàn toàn không đồng ý","training_readiness":"Đồng ý","satisfied_benefit":"Chế độ nghỉ phép","lunch_time":"Đồng ý","after_work_energy":"Rất phù hợp","family_support":"Hoàn toàn không đồng ý","motivation":"Môi trường làm việc;Hình ảnh thương hiệu;Tích lũy kinh nghiệm;Đồng nghiệp thân thiện","daily_difficulties":"Chạy đủ số KPI vào cuối tháng;Tiếp khách liên tục suốt ca, gần như không có lúc ngưng;Bị kiểm tra kiến thức sản phẩm định kỳ","wanted_change":"Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Dưới 6 tháng"},{"gender":"Nữ","age":"Từ 22 -25 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Đã kết hôn, chưa có con","commute_time":"46 đến 60 phút","sales_experience":"Trên 3 năm","reason_join":"Môi trường làm việc chuyên nghiệp;Không yêu cầu bằng cấp cao","job_expectation":"Trung lập","training_usefulness":"Đôi khi có thể áp dụng trong thực tế","support_in_shift":"Trung lập","manager_presence":"Không đồng ý","comfortable_feedback":"Hoàn toàn không đồng ý","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Đồng ý","income_worth":"Trung lập","training_readiness":"Đồng ý","satisfied_benefit":"Thưởng lễ và thưởng KPI;Thưởng sinh nhật công ty;Đồng phục được cấp","lunch_time":"Hoàn toàn đồng ý","after_work_energy":"Khó sắp xếp, ảnh hưởng nhiều đến cuộc sống","family_support":"Trung lập","motivation":"Lương thưởng;Môi trường làm việc;Cơ hội thăng tiến;Đồng nghiệp thân thiện","daily_difficulties":"Bị kiểm tra kiến thức sản phẩm định kỳ;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"6 tháng - 1 năm"},{"gender":"Nam","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Độc thân","commute_time":"Trên 60 phút","sales_experience":"Có, dưới 1 năm","reason_join":"Thương hiệu lớn, uy tín;Không yêu cầu bằng cấp cao","job_expectation":"Không đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Đồng ý","manager_presence":"Trung lập","comfortable_feedback":"Trung lập","kpi_level":"Hơi cao nhưng vẫn cố được","kpi_pressure":"Đồng ý","income_worth":"Trung lập","training_readiness":"Trung lập","satisfied_benefit":"Đồng phục được cấp;Phụ cấp đi lại hoặc ăn uống","lunch_time":"Hoàn toàn không đồng ý","after_work_energy":"Có đôi lúc bất tiện","family_support":"Hoàn toàn không đồng ý","motivation":"Lương thưởng;Hình ảnh thương hiệu","daily_difficulties":"Xử lý những khách hàng khó hoặc phàn nàn","wanted_change":"Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Trên 3 năm"},{"gender":"Nam","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã kết hôn, chưa có con","commute_time":"Trên 60 phút","sales_experience":"Trên 3 năm","reason_join":"Lương và thu nhập tốt;Không yêu cầu bằng cấp cao","job_expectation":"Trung lập","training_usefulness":"Đôi khi có thể áp dụng trong thực tế","support_in_shift":"Trung lập","manager_presence":"Trung lập","comfortable_feedback":"Hoàn toàn không đồng ý","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Đồng ý","training_readiness":"Không đồng ý","satisfied_benefit":"Thưởng sinh nhật công ty;Đồng phục được cấp;Phụ cấp đi lại hoặc ăn uống","lunch_time":"Hoàn toàn đồng ý","after_work_energy":"Tương đối ổn","family_support":"Không đồng ý","motivation":"Hình ảnh thương hiệu;Cơ hội thăng tiến","daily_difficulties":"","wanted_change":"Không có ý kiến / Hài lòng;Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Trên 3 năm"},{"gender":"Nữ","age":"Trên 30 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Độc thân","commute_time":"31 đến 45 phút","sales_experience":"Có, dưới 1 năm","reason_join":"Lương và thu nhập tốt;Không yêu cầu bằng cấp cao","job_expectation":"Hoàn toàn đồng ý","training_usefulness":"Hoàn toàn khớp với thực tế","support_in_shift":"Đồng ý","manager_presence":"Không đồng ý","comfortable_feedback":"Trung lập","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Không đồng ý","income_worth":"Hoàn toàn đồng ý","training_readiness":"Hoàn toàn đồng ý","satisfied_benefit":"Đồng phục được cấp","lunch_time":"Đồng ý","after_work_energy":"Có đôi lúc bất tiện","family_support":"Hoàn toàn đồng ý","motivation":"Môi trường làm việc;Hình ảnh thương hiệu","daily_difficulties":"Chạy đủ số KPI vào cuối tháng;Bị kiểm tra kiến thức sản phẩm định kỳ;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Cách tính KPI và thưởng minh bạch hơn","tenure":"Dưới 6 tháng"},{"gender":"Nữ","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Đã có con","commute_time":"15 đến 30 phút","sales_experience":"Có, từ 1 đến 3 năm","reason_join":"","job_expectation":"Hoàn toàn đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Không đồng ý","manager_presence":"Đồng ý","comfortable_feedback":"Hoàn toàn đồng ý","kpi_level":"Khá dễ đạt","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Không đồng ý","training_readiness":"Hoàn toàn không đồng ý","satisfied_benefit":"Chế độ nghỉ phép;Đồng phục được cấp","lunch_time":"Đồng ý","after_work_energy":"Rất phù hợp","family_support":"Hoàn toàn đồng ý","motivation":"Đồng nghiệp thân thiện","daily_difficulties":"Bị kiểm tra kiến thức sản phẩm định kỳ;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Cách tính KPI và thưởng minh bạch hơn","tenure":"6 tháng - 1 năm"},{"gender":"Nam","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp Đại học trở lên","marital_status":"Độc thân","commute_time":"Dưới 15 phút","sales_experience":"Trên 3 năm","reason_join":"Môi trường làm việc chuyên nghiệp;Không yêu cầu bằng cấp cao","job_expectation":"Trung lập","training_usefulness":"Đôi khi có thể áp dụng trong thực tế","support_in_shift":"Không đồng ý","manager_presence":"Hoàn toàn đồng ý","comfortable_feedback":"Đồng ý","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Hoàn toàn không đồng ý","training_readiness":"Hoàn toàn không đồng ý","satisfied_benefit":"BHYT;Chế độ thai sản","lunch_time":"Trung lập","after_work_energy":"Rất phù hợp","family_support":"Hoàn toàn không đồng ý","motivation":"Hình ảnh thương hiệu","daily_difficulties":"Xử lý những khách hàng khó hoặc phàn nàn;Tiếp khách liên tục suốt ca, gần như không có lúc ngưng","wanted_change":"Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn","tenure":"6 tháng - 1 năm"},{"gender":"Nữ","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã kết hôn, chưa có con","commute_time":"Dưới 15 phút","sales_experience":"Chưa, đây là lần đầu","reason_join":"Thích trang sức và tiếp xúc khách hàng;Môi trường làm việc chuyên nghiệp","job_expectation":"Không đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Trung lập","manager_presence":"Trung lập","comfortable_feedback":"Không đồng ý","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Đồng ý","income_worth":"Hoàn toàn không đồng ý","training_readiness":"Đồng ý","satisfied_benefit":"Thưởng lễ và thưởng KPI;BHYT","lunch_time":"Hoàn toàn không đồng ý","after_work_energy":"Tương đối ổn","family_support":"Hoàn toàn không đồng ý","motivation":"Tích lũy kinh nghiệm","daily_difficulties":"","wanted_change":"Không có ý kiến / Hài lòng;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"1 - 3 năm"},{"gender":"Nam","age":"Trên 30 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã kết hôn, chưa có con","commute_time":"31 đến 45 phút","sales_experience":"Trên 3 năm","reason_join":"Thương hiệu lớn, uy tín;Môi trường làm việc chuyên nghiệp","job_expectation":"Không đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Trung lập","manager_presence":"Trung lập","comfortable_feedback":"Trung lập","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Trung lập","income_worth":"Hoàn toàn đồng ý","training_readiness":"Trung lập","satisfied_benefit":"Thưởng lễ và thưởng KPI;BHYT;Đồng phục được cấp","lunch_time":"Đồng ý","after_work_energy":"Rất phù hợp","family_support":"Hoàn toàn không đồng ý","motivation":"Hình ảnh thương hiệu","daily_difficulties":"Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Dưới 6 tháng"},{"gender":"Nữ","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã kết hôn, chưa có con","commute_time":"46 đến 60 phút","sales_experience":"Có, từ 1 đến 3 năm","reason_join":"Môi trường làm việc chuyên nghiệp;Gần nhà;Không yêu cầu bằng cấp cao","job_expectation":"Hoàn toàn không đồng ý","training_usefulness":"Hoàn toàn khớp với thực tế","support_in_shift":"Trung lập","manager_presence":"Hoàn toàn đồng ý","comfortable_feedback":"Trung lập","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Đồng ý","income_worth":"Đồng ý","training_readiness":"Đồng ý","satisfied_benefit":"Thưởng lễ và thưởng KPI;Chế độ thai sản","lunch_time":"Không đồng ý","after_work_energy":"Khó sắp xếp, ảnh hưởng nhiều đến cuộc sống","family_support":"Trung lập","motivation":"Môi trường làm việc;Hình ảnh thương hiệu;Tích lũy kinh nghiệm;Cơ hội thăng tiến","daily_difficulties":"Xử lý những khách hàng khó hoặc phàn nàn;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Trên 3 năm"},{"gender":"Nữ","age":"Từ 22 -25 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Đã kết hôn, chưa có con","commute_time":"Dưới 15 phút","sales_experience":"Có, từ 1 đến 3 năm","reason_join":"Lương và thu nhập tốt;Không yêu cầu bằng cấp cao","job_expectation":"Đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Đồng ý","manager_presence":"Đồng ý","comfortable_feedback":"Đồng ý","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Hoàn toàn đồng ý","income_worth":"Trung lập","training_readiness":"Đồng ý","satisfied_benefit":"Thưởng sinh nhật công ty;Chế độ nghỉ phép","lunch_time":"Hoàn toàn không đồng ý","after_work_energy":"Tương đối ổn","family_support":"Không đồng ý","motivation":"Môi trường làm việc;Hình ảnh thương hiệu;Tích lũy kinh nghiệm","daily_difficulties":"Bị kiểm tra kiến thức sản phẩm định kỳ;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn","tenure":"Dưới 6 tháng"},{"gender":"Nữ","age":"Từ 22 -25 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Đã kết hôn, chưa có con","commute_time":"31 đến 45 phút","sales_experience":"Có, dưới 1 năm","reason_join":"Thích trang sức và tiếp xúc khách hàng;Môi trường làm việc chuyên nghiệp;Gần nhà;Không yêu cầu bằng cấp cao","job_expectation":"Trung lập","training_usefulness":"Hoàn toàn khớp với thực tế","support_in_shift":"Không đồng ý","manager_presence":"Không đồng ý","comfortable_feedback":"Trung lập","kpi_level":"Khá dễ đạt","kpi_pressure":"Không đồng ý","income_worth":"Không đồng ý","training_readiness":"Không đồng ý","satisfied_benefit":"BHYT;Thưởng sinh nhật công ty;Đồng phục được cấp","lunch_time":"Không đồng ý","after_work_energy":"Có đôi lúc bất tiện","family_support":"Hoàn toàn đồng ý","motivation":"Tích lũy kinh nghiệm","daily_difficulties":"Chạy đủ số KPI vào cuối tháng;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"1 - 3 năm"},{"gender":"Nam","age":"Từ 26 - 30 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã có con","commute_time":"46 đến 60 phút","sales_experience":"Chưa, đây là lần đầu","reason_join":"Thích trang sức và tiếp xúc khách hàng;Môi trường làm việc chuyên nghiệp;Không yêu cầu bằng cấp cao","job_expectation":"Không đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Không đồng ý","manager_presence":"Đồng ý","comfortable_feedback":"Không đồng ý","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Hoàn toàn đồng ý","training_readiness":"Đồng ý","satisfied_benefit":"Thưởng sinh nhật công ty;Chế độ nghỉ phép","lunch_time":"Hoàn toàn không đồng ý","after_work_energy":"Rất phù hợp","family_support":"Hoàn toàn đồng ý","motivation":"Hình ảnh thương hiệu;Cơ hội thăng tiến;Đồng nghiệp thân thiện","daily_difficulties":"Tiếp khách liên tục suốt ca, gần như không có lúc ngưng;Bị kiểm tra kiến thức sản phẩm định kỳ;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Dưới 6 tháng"},{"gender":"Nữ","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp Cao đẳng","marital_status":"Đã có con","commute_time":"15 đến 30 phút","sales_experience":"Có, từ 1 đến 3 năm","reason_join":"Môi trường làm việc chuyên nghiệp;Không yêu cầu bằng cấp cao","job_expectation":"Hoàn toàn đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Trung lập","manager_presence":"Trung lập","comfortable_feedback":"Hoàn toàn đồng ý","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Trung lập","income_worth":"Trung lập","training_readiness":"Đồng ý","satisfied_benefit":"Phụ cấp đi lại hoặc ăn uống;Chế độ thai sản","lunch_time":"Đồng ý","after_work_energy":"Rất phù hợp","family_support":"Đồng ý","motivation":"Môi trường làm việc;Tích lũy kinh nghiệm;Đồng nghiệp thân thiện","daily_difficulties":"Xử lý những khách hàng khó hoặc phàn nàn;Bị kiểm tra kiến thức sản phẩm định kỳ;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn","tenure":"Trên 3 năm"},{"gender":"Nữ","age":"Từ 22 -25 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Đã kết hôn, chưa có con","commute_time":"Dưới 15 phút","sales_experience":"Có, từ 1 đến 3 năm","reason_join":"Môi trường làm việc chuyên nghiệp;Gần nhà;Không yêu cầu bằng cấp cao","job_expectation":"Hoàn toàn đồng ý","training_usefulness":"Khác xa thực tế","support_in_shift":"Trung lập","manager_presence":"Hoàn toàn đồng ý","comfortable_feedback":"Không đồng ý","kpi_level":"Vừa phải, phù hợp","kpi_pressure":"Hoàn toàn không đồng ý","income_worth":"Không đồng ý","training_readiness":"Hoàn toàn đồng ý","satisfied_benefit":"Thưởng sinh nhật công ty;Chế độ nghỉ phép;Đồng phục được cấp;Chế độ thai sản","lunch_time":"Hoàn toàn không đồng ý","after_work_energy":"Rất phù hợp","family_support":"Hoàn toàn không đồng ý","motivation":"Môi trường làm việc;Hình ảnh thương hiệu;Tích lũy kinh nghiệm","daily_difficulties":"Chạy đủ số KPI vào cuối tháng;Tiếp khách liên tục suốt ca, gần như không có lúc ngưng;Bị kiểm tra kiến thức sản phẩm định kỳ;Nhớ thông tin và phân loại hàng trăm mặt hàng","wanted_change":"Không có ý kiến / Hài lòng;Cách tính KPI và thưởng minh bạch hơn","tenure":"6 tháng - 1 năm"},{"gender":"Nữ","age":"Dưới 22 tuổi","education":"Đã tốt nghiệp Đại học trở lên","marital_status":"Đã có con","commute_time":"31 đến 45 phút","sales_experience":"Trên 3 năm","reason_join":"Lương và thu nhập tốt;Môi trường làm việc chuyên nghiệp;Gần nhà;Không yêu cầu bằng cấp cao","job_expectation":"Hoàn toàn không đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Đồng ý","manager_presence":"Đồng ý","comfortable_feedback":"Hoàn toàn đồng ý","kpi_level":"Quá cao, rất khó đạt","kpi_pressure":"Đồng ý","income_worth":"Hoàn toàn đồng ý","training_readiness":"Hoàn toàn không đồng ý","satisfied_benefit":"Thưởng lễ và thưởng KPI;BHYT","lunch_time":"Hoàn toàn đồng ý","after_work_energy":"Rất phù hợp","family_support":"Đồng ý","motivation":"Môi trường làm việc;Hình ảnh thương hiệu;Tích lũy kinh nghiệm","daily_difficulties":"Bị kiểm tra kiến thức sản phẩm định kỳ","wanted_change":"Không có ý kiến / Hài lòng;Cách tính KPI và thưởng minh bạch hơn","tenure":"6 tháng - 1 năm"},{"gender":"Nam","age":"Trên 30 tuổi","education":"Đã tốt nghiệp THPT/Trung cấp","marital_status":"Đã có con","commute_time":"31 đến 45 phút","sales_experience":"Trên 3 năm","reason_join":"Môi trường làm việc chuyên nghiệp","job_expectation":"Không đồng ý","training_usefulness":"Ít khi áp dụng trong thực tế","support_in_shift":"Trung lập","manager_presence":"Đồng ý","comfortable_feedback":"Hoàn toàn không đồng ý","kpi_level":"Khá dễ đạt","kpi_pressure":"Đồng ý","income_worth":"Đồng ý","training_readiness":"Trung lập","satisfied_benefit":"Thưởng sinh nhật công ty;Phụ cấp đi lại hoặc ăn uống","lunch_time":"Không đồng ý","after_work_energy":"Tương đối ổn","family_support":"Đồng ý","motivation":"Môi trường làm việc;Tích lũy kinh nghiệm","daily_difficulties":"Xử lý những khách hàng khó hoặc phàn nàn;Tiếp khách liên tục suốt ca, gần như không có lúc ngưng","wanted_change":"Không có ý kiến / Hài lòng;Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn;Cách tính KPI và thưởng minh bạch hơn;Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn","tenure":"Dưới 6 tháng"}];
+
+// Questions configuration
+const QUESTIONS = [
+  { id: "gioitinh", title: "Giới tính", type: "single", category: "Nền tảng", options: ["Nữ", "Nam"], field: "gender" },
+  { id: "tuoi", title: "Câu 2. Nhóm tuổi", type: "single", category: "Nền tảng", options: ["Dưới 22 tuổi", "Từ 22 -25 tuổi", "Từ 26 - 30 tuổi", "Trên 30 tuổi"], field: "age" },
+  { id: "hocvan", title: "Câu 3. Học vấn / ra trường", type: "single", category: "Nền tảng", options: ["Đã tốt nghiệp THPT/Trung cấp", "Đã tốt nghiệp Cao đẳng", "Đã tốt nghiệp Đại học trở lên"], field: "education" },
+  { id: "giadinh", title: "Câu 3A. Tình trạng gia đình", type: "single", category: "Nền tảng", options: ["Độc thân", "Đã kết hôn, chưa có con", "Đã có con"], field: "marital_status" },
+  { id: "dichuyen", title: "Câu 4. Thời gian từ nhà đến cửa hàng", type: "single", category: "Nền tảng", options: ["Dưới 15 phút", "15 đến 30 phút", "31 đến 45 phút", "46 đến 60 phút", "Trên 60 phút"], field: "commute_time" },
+  { id: "kinhnghiem", title: "Câu 5. Kinh nghiệm bán hàng trước đây", type: "single", category: "Nền tảng", options: ["Chưa, đây là lần đầu", "Có, dưới 1 năm", "Có, từ 1 đến 3 năm", "Trên 3 năm"], field: "sales_experience" },
+  { id: "lydo", title: "Câu 6. Lý do chọn công ty", type: "multi", category: "Lý do & ấn tượng", options: ["Lương và thu nhập tốt", "Thương hiệu lớn, uy tín", "Thích trang sức và tiếp xúc khách hàng", "Môi trường làm việc chuyên nghiệp", "Gần nhà", "Không yêu cầu bằng cấp cao"], field: "reason_join" },
+  { id: "kyvong", title: "Câu 7. Công việc đúng kỳ vọng khi ứng tuyển", type: "single", category: "Lý do & ấn tượng", options: ["Hoàn toàn không đồng ý", "Không đồng ý", "Trung lập", "Đồng ý", "Hoàn toàn đồng ý"], field: "job_expectation" },
+  { id: "daotao", title: "Câu 8. Đào tạo đầu vào có ích", type: "single", category: "Lý do & ấn tượng", options: ["Khác xa thực tế", "Ít khi áp dụng trong thực tế", "Đôi khi có thể áp dụng trong thực tế", "Hoàn toàn khớp với thực tế"], field: "training_usefulness" },
+  { id: "hotro", title: "Câu 9A. Luôn có người hỗ trợ trong ca", type: "single", category: "Công việc & quản lý", options: ["Hoàn toàn không đồng ý", "Không đồng ý", "Trung lập", "Đồng ý", "Hoàn toàn đồng ý"], field: "support_in_shift" },
+  { id: "qlcomat", title: "Câu 9B. Quản lý có mặt & theo dõi", type: "single", category: "Công việc & quản lý", options: ["Hoàn toàn không đồng ý", "Không đồng ý", "Trung lập", "Đồng ý", "Hoàn toàn đồng ý"], field: "manager_presence" },
+  { id: "phananh", title: "Câu 10. Thoải mái phản ánh với quản lý", type: "single", category: "Công việc & quản lý", options: ["Hoàn toàn không đồng ý", "Không đồng ý", "Trung lập", "Đồng ý", "Hoàn toàn đồng ý"], field: "comfortable_feedback" },
+  { id: "muckpi", title: "Câu 11. Mức KPI hiện tại", type: "single", category: "KPI & Thu nhập", options: ["Quá cao, rất khó đạt", "Hơi cao nhưng vẫn cố được", "Vừa phải, phù hợp", "Khá dễ đạt"], field: "kpi_level" },
+  { id: "apluckpi", title: "Câu 12. Áp lực KPI ảnh hưởng đánh giá/điều chuyển", type: "single", category: "KPI & Thu nhập", options: ["Hoàn toàn không đồng ý", "Không đồng ý", "Trung lập", "Đồng ý", "Hoàn toàn đồng ý"], field: "kpi_pressure" },
+  { id: "thunhap", title: "Câu 13. Thu nhập xứng đáng công sức", type: "single", category: "KPI & Thu nhập", options: ["Hoàn toàn không đồng ý", "Không đồng ý", "Trung lập", "Đồng ý", "Hoàn toàn đồng ý"], field: "income_worth" },
+  { id: "sansangdt", title: "Câu 14. Sẵn sàng dành thời gian đào tạo/kiểm tra", type: "single", category: "KPI & Thu nhập", options: ["Hoàn toàn không đồng ý", "Không đồng ý", "Trung lập", "Đồng ý", "Hoàn toàn đồng ý"], field: "training_readiness" },
+  { id: "phucloi", title: "Câu 15. Phúc lợi hài lòng nhất", type: "multi", category: "Phúc lợi & điều kiện", options: ["Thưởng lễ và thưởng KPI", "BHYT", "Thưởng sinh nhật công ty", "Chế độ nghỉ phép", "Đồng phục được cấp", "Phụ cấp đi lại hoặc ăn uống", "Chế độ thai sản"], field: "satisfied_benefit" },
+  { id: "nghicom", title: "Câu 16. Thời gian nghỉ ăn cơm giữa ca đủ không", type: "single", category: "Phúc lợi & điều kiện", options: ["Hoàn toàn không đồng ý", "Không đồng ý", "Trung lập", "Đồng ý", "Hoàn toàn đồng ý"], field: "lunch_time" },
+  { id: "saugiolam", title: "Câu 17. Sau giờ làm còn đủ thời gian/sức", type: "single", category: "Phúc lợi & điều kiện", options: ["Khó sắp xếp, ảnh hưởng nhiều đến cuộc sống", "Có đôi lúc bất tiện", "Tương đối ổn", "Rất phù hợp"], field: "after_work_energy" },
+  { id: "giadinhhotro", title: "Câu 18. Được gia đình hỗ trợ/chia sẻ", type: "single", category: "Phúc lợi & điều kiện", options: ["Hoàn toàn không đồng ý", "Không đồng ý", "Trung lập", "Đồng ý", "Hoàn toàn đồng ý"], field: "family_support" },
+  { id: "dongluc", title: "Câu 19. Động lực tiếp tục công việc", type: "multi", category: "Định hướng & gắn bó", options: ["Lương thưởng", "Môi trường làm việc", "Hình ảnh thương hiệu", "Tích lũy kinh nghiệm", "Cơ hội thăng tiến", "Đồng nghiệp thân thiện"], field: "motivation" },
+  { id: "khokhan", title: "Câu 20. Khó khăn thường gặp hằng ngày", type: "multi", category: "Định hướng & gắn bó", options: ["Xử lý những khách hàng khó hoặc phàn nàn", "Chạy đủ số KPI vào cuối tháng", "Tiếp khách liên tục suốt ca, gần như không có lúc ngưng", "Bị kiểm tra kiến thức sản phẩm định kỳ", "Nhớ thông tin và phân loại hàng trăm mặt hàng"], field: "daily_difficulties" },
+  { id: "q21", title: "Câu 21. Nếu công ty đổi 1 thứ, muốn nhất là gì", type: "multi", category: "Định hướng & gắn bó", options: ["Không có ý kiến / Hài lòng", "Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn", "Cách tính KPI và thưởng minh bạch hơn", "Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn"], field: "wanted_change" }
+];
+
+// Color schemes
+const C = {
+  bg: "#F0F4FA",
+  ink: "#0D1F3C",
+  burg: "#1A3A6B",
+  gold: "#E6B800",
+  goldDeep: "#C8950A",
+  slate: "#B8C8DC",
+  slateLine: "#8FA3C0"
+};
+
+const DONUT_COLORS = [
+  '#1A3A6B', 
+  '#E6B800', 
+  '#1F4A89', // Deeper Blue
+  '#C8950A', // Deep Gold
+  '#2B5FA3', // Medium Blue
+  '#F5CC30', // Bright Gold
+  '#8FA3C0', // Soft Blue-Gray
+  '#0D5C96', // Steel Blue
+  '#A0B8D8'  // Light Blue
+];
+
+// State
+let activeFilters = {
+  gender: [],
+  age: [],
+  marital_status_custom: [],
+  has_children_custom: [],
+  tenure: [],
+  education: [],
+  sales_experience: []
+};
+
+let curCat = "Tất cả";
+let compare = true;
+const charts = {};
+const chartTypes = {}; // holds the user preference ('donut' or 'bar') for each question id
+
+// Initialize chartType preferences
+QUESTIONS.forEach(q => {
+  chartTypes[q.id] = q.type === "single" ? "donut" : "bar";
+});
+
+const categories = ["Tất cả", ...Array.from(new Set(QUESTIONS.map(q => q.category)))];
+
+Chart.register(ChartDataLabels);
+Chart.defaults.font.family = "'Be Vietnam Pro',sans-serif";
+Chart.defaults.font.size = 11.5;
+Chart.defaults.color = "#5A6A84";
+
+function shorten(s) {
+  return s.length > 28 ? s.slice(0, 27) + "…" : s;
+}
+
+// Mobile Drawer toggle
+function toggleSidebar() {
+  const sidebar = document.getElementById("sidebarContent");
+  sidebar.classList.toggle("show");
+}
+
+// Add / Remove Filters
+function toggleFilter(chk) {
+  const key = chk.getAttribute("data-filter");
+  const val = chk.value;
+  if (chk.checked) {
+    if (!activeFilters[key].includes(val)) {
+      activeFilters[key].push(val);
+    }
+  } else {
+    activeFilters[key] = activeFilters[key].filter(v => v !== val);
+  }
+  onFiltersChanged();
+}
+
+function removeFilter(key, val) {
+  // uncheck DOM element
+  const chk = document.querySelector(`.sidebar input[data-filter="${key}"][value="${val}"]`);
+  if (chk) chk.checked = false;
+  activeFilters[key] = activeFilters[key].filter(v => v !== val);
+  onFiltersChanged();
+}
+
+function resetFilters() {
+  // Reset activeFilters object
+  for (const k in activeFilters) {
+    activeFilters[k] = [];
+  }
+  // Uncheck all in sidebar
+  document.querySelectorAll('.sidebar input[type="checkbox"]').forEach(chk => chk.checked = false);
+  onFiltersChanged();
+}
+
+function getActiveFiltersCount() {
+  let count = 0;
+  for (const k in activeFilters) {
+    count += activeFilters[k].length;
+  }
+  return count;
+}
+
+function onFiltersChanged() {
+  // Update mobile badge
+  document.getElementById("activeFilterCount").textContent = getActiveFiltersCount();
+  
+  // Render active tags list
+  renderActiveTags();
+
+  // Re-run filter on data & render dashboard
+  renderAll();
+}
+
+function renderActiveTags() {
+  const container = document.getElementById("activeTagsContainer");
+  // clear old tags (except the label)
+  const lbl = container.querySelector(".active-tags-lbl");
+  container.innerHTML = "";
+  container.appendChild(lbl);
+  
+  let hasFilters = false;
+  
+  const labelMap = {
+    gender: "Giới tính",
+    age: "Tuổi",
+    marital_status_custom: "Hôn nhân",
+    has_children_custom: "Con cái",
+    tenure: "Thâm niên",
+    education: "Học vấn",
+    sales_experience: "Kinh nghiệm"
+  };
+  
+  for (const key in activeFilters) {
+    activeFilters[key].forEach(val => {
+      hasFilters = true;
+      const pill = document.createElement("span");
+      pill.className = "tag-pill";
+      pill.innerHTML = `<strong>${labelMap[key] || key}:</strong> ${val} <button onclick="removeFilter('${key}', '${val}')">✕</button>`;
+      container.appendChild(pill);
+    });
+  }
+  
+  container.style.display = hasFilters ? "flex" : "none";
+}
+
+// Apply active filters on raw data
+function getFilteredData() {
+  return RAW_DATA.filter(row => {
+    if (activeFilters.gender.length > 0 && !activeFilters.gender.includes(row.gender)) return false;
+    if (activeFilters.age.length > 0 && !activeFilters.age.includes(row.age)) return false;
+    if (activeFilters.tenure.length > 0 && !activeFilters.tenure.includes(row.tenure)) return false;
+    if (activeFilters.education.length > 0 && !activeFilters.education.includes(row.education)) return false;
+    if (activeFilters.sales_experience.length > 0 && !activeFilters.sales_experience.includes(row.sales_experience)) return false;
+    
+    // Custom marital mapping
+    if (activeFilters.marital_status_custom.length > 0) {
+      const isMarried = row.marital_status === "Đã kết hôn, chưa có con" || row.marital_status === "Đã có con";
+      const mapped = isMarried ? "Có gia đình" : "Chưa có gia đình";
+      if (!activeFilters.marital_status_custom.includes(mapped)) return false;
+    }
+    
+    // Custom has children mapping
+    if (activeFilters.has_children_custom.length > 0) {
+      const hasKids = row.marital_status === "Đã có con";
+      const mapped = hasKids ? "Có con" : "Chưa có con";
+      if (!activeFilters.has_children_custom.includes(mapped)) return false;
+    }
+    
+    return true;
+  });
+}
+
+function getQuestionStats(q, dataSet) {
+  const N = dataSet.length;
+  const counts = {};
+  q.options.forEach(opt => counts[opt] = 0);
+
+  if (N === 0) {
+    return { options: q.options, counts: q.options.map(() => 0), total: 0 };
+  }
+
+  if (q.id === "q21") {
+    // Custom mapping logic for Q21 (free text mapping)
+    dataSet.forEach(row => {
+      const val = row[q.field] || "";
+      let matched = false;
+      if (val.includes("Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn")) {
+        counts["Ca làm việc linh hoạt hơn, dễ sắp xếp việc cá nhân hơn"]++;
+        matched = true;
+      }
+      if (val.includes("Cách tính KPI và thưởng minh bạch hơn")) {
+        counts["Cách tính KPI và thưởng minh bạch hơn"]++;
+        matched = true;
+      }
+      if (val.includes("Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn")) {
+        counts["Hệ thống máy tính và thiết bị tại quầy hoạt động ổn định hơn"]++;
+        matched = true;
+      }
+      
+      if (!matched) {
+        counts["Không có ý kiến / Hài lòng"]++;
+      }
+    });
+  } else if (q.type === "multi") {
+    dataSet.forEach(row => {
+      const val = row[q.field] || "";
+      q.options.forEach(opt => {
+        if (val.includes(opt)) {
+          counts[opt]++;
+        }
+      });
+    });
+  } else {
+    // single choice exact match
+    dataSet.forEach(row => {
+      const val = (row[q.field] || "").trim();
+      const matched = q.options.find(opt => opt.trim() === val);
+      if (matched) {
+        counts[matched]++;
+      }
+    });
+  }
+
+  return {
+    options: q.options,
+    counts: q.options.map(opt => counts[opt]),
+    total: N
+  };
+}
+
+function buildCats() {
+  const el = document.getElementById("cats");
+  el.innerHTML = "";
+  categories.forEach(c => {
+    const b = document.createElement("button");
+    b.className = "cat" + (c === curCat ? " active" : "");
+    b.textContent = c;
+    b.onclick = () => {
+      curCat = c;
+      buildCats();
+      renderAll();
+    };
+    el.appendChild(b);
+  });
+}
+
+function toggleCompare() {
+  compare = !compare;
+  document.getElementById("cmpToggle").classList.toggle("on", compare);
+  renderAll();
+}
+
+function buildBanner(filteredN) {
+  const bn = document.getElementById("banner");
+  const totalN = RAW_DATA.length;
+  
+  if (getActiveFiltersCount() === 0) {
+    bn.style.display = "none";
+    return;
+  }
+  
+  bn.style.display = "flex";
+  
+  const percent = totalN ? ((filteredN / totalN) * 100).toFixed(1) : 0;
+  
+  let labelParts = [];
+  for (const key in activeFilters) {
+    if (activeFilters[key].length > 0) {
+      labelParts.push(`${activeFilters[key].join(", ")}`);
+    }
+  }
+  const selectedText = labelParts.join(" & ");
+  
+  bn.innerHTML = `
+    <div style="flex-grow:1;">
+      <div class="big">Nhóm lọc: ${selectedText}</div>
+      <div class="meta">Đang phân tích <strong>${filteredN}</strong> / ${totalN} nhân viên (${percent}% tổng số mẫu) ${compare ? "· so sánh với Toàn bộ mẫu" : ""}</div>
+    </div>
+    ${filteredN < 15 ? '<span class="smallwarn">⚠️ Cảnh báo: Nhóm nhỏ (N&lt;15) — Đọc để tham khảo, sai số mẫu cao</span>' : ''}
+  `;
+}
+
+function toggleChartType(qid, type) {
+  chartTypes[qid] = type;
+  // recreate this chart
+  const card = document.querySelector(`.card[data-qid="${qid}"]`);
+  if (card) {
+    const cv = card.querySelector("canvas");
+    const q = QUESTIONS.find(qi => qi.id === qid);
+    const filteredData = getFilteredData();
+    const stats = getQuestionStats(q, filteredData);
+    
+    // Toggle active classes on buttons
+    card.querySelectorAll(".chart-toggle-control button").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-type") === type);
+    });
+    
+    drawChart(cv, q, stats, type);
+  }
+}
+
+function renderAll() {
+  const grid = document.getElementById("grid");
+  
+  // Clean old charts
+  Object.values(charts).forEach(c => c.destroy());
+  for (const k in charts) delete charts[k];
+  
+  grid.innerHTML = "";
+  
+  const filteredData = getFilteredData();
+  const n = filteredData.length;
+  
+  // Update header count
+  document.getElementById("totNum").textContent = n;
+  
+  buildBanner(n);
+
+  const qs = QUESTIONS.filter(q => curCat === "Tất cả" || q.category === curCat);
+  
+  qs.forEach(q => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.setAttribute("data-qid", q.id);
+    
+    const isMulti = q.type === "multi";
+    const currentType = chartTypes[q.id];
+    
+    // Build segment control if single choice
+    let toggleHtml = "";
+    if (!isMulti) {
+      toggleHtml = `
+        <div class="chart-toggle-control">
+          <button class="${currentType === 'donut' ? 'active' : ''}" data-type="donut" onclick="toggleChartType('${q.id}', 'donut')">Tròn</button>
+          <button class="${currentType === 'bar' ? 'active' : ''}" data-type="bar" onclick="toggleChartType('${q.id}', 'bar')">Cột</button>
+        </div>
+      `;
+    }
+
+    card.innerHTML = `
+      <div class="card-header">
+        <div class="card-title-area">
+          <span class="tag">${q.category}</span>
+          <h3>${q.title}</h3>
+          <div class="sub">n = <b>${n}</b> người ${isMulti ? "· % người trong nhóm đã chọn" : ""}</div>
+        </div>
+        ${toggleHtml}
+      </div>
+      <div class="cv"><canvas></canvas></div>
+    `;
+    
+    grid.appendChild(card);
+    
+    const cv = card.querySelector("canvas");
+    
+    // Adjust height based on selection
+    let h = 260; // Default height
+    if (currentType === "bar") {
+      h = Math.max(180, q.options.length * 36 + 54);
+    }
+    cv.parentElement.style.height = h + "px";
+    
+    const stats = getQuestionStats(q, filteredData);
+    drawChart(cv, q, stats, currentType);
+  });
+}
+
+function drawChart(cv, q, stats, cType) {
+  if (charts[q.id]) {
+    charts[q.id].destroy();
+    delete charts[q.id];
+  }
+
+  const labels = stats.options.map(shorten);
+  const fullOptions = stats.options;
+  const gN = stats.total;
+  const allData = getQuestionStats(q, RAW_DATA);
+  const allN = allData.total;
+
+  if (cType === "donut") {
+    // Donut chart logic (Only active filtered group shown)
+    const datasets = [{
+      data: stats.counts,
+      backgroundColor: DONUT_COLORS.slice(0, q.options.length),
+      borderWidth: 1.5,
+      borderColor: '#fff',
+      _den: gN
+    }];
+
+    charts[q.id] = new Chart(cv, {
+      type: "doughnut",
+      data: { labels, datasets },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: "60%",
+        plugins: {
+          legend: {
+            display: true,
+            position: "right",
+            labels: {
+              boxWidth: 10,
+              boxHeight: 10,
+              font: { size: 10 },
+              usePointStyle: true,
+              padding: 10
+            }
+          },
+          tooltip: {
+            callbacks: {
+              title: (it) => fullOptions[it[0].dataIndex],
+              label: (it) => {
+                const val = it.raw;
+                const pct = gN ? ((val / gN) * 100).toFixed(1) : 0;
+                return `Nhóm đã lọc: ${val} người (${pct}%)`;
+              }
+            }
+          },
+          datalabels: {
+            anchor: "center",
+            align: "center",
+            color: "#fff",
+            font: { size: 10.5, weight: "700" },
+            formatter: (v, ctx) => {
+              if (v === 0) return "";
+              const pct = gN ? Math.round((v / gN) * 100) : 0;
+              return pct > 6 ? `${pct}%` : ""; // only draw if slice size > 6%
+            }
+          }
+        }
+      }
+    });
+
+  } else {
+    // Bar chart logic (Can display group and All comparison)
+    const datasets = [];
+    
+    // Dataset 1: Filtered Group
+    datasets.push({
+      label: getActiveFiltersCount() > 0 ? "Nhóm lọc được" : "Tất cả mẫu",
+      data: stats.counts,
+      backgroundColor: C.gold,
+      borderColor: C.goldDeep,
+      borderWidth: 1,
+      borderRadius: 4,
+      barPercentage: 0.86,
+      categoryPercentage: 0.82,
+      _den: gN
+    });
+    
+    // Dataset 2: All Data (Only when compare is active and there's a filter active)
+    if (compare && getActiveFiltersCount() > 0) {
+      datasets.push({
+        label: "Toàn bộ (N=120)",
+        data: allData.counts,
+        backgroundColor: "rgba(154,161,172,.32)",
+        borderColor: C.slateLine,
+        borderWidth: 1,
+        borderRadius: 4,
+        barPercentage: 0.86,
+        categoryPercentage: 0.82,
+        _den: allN
+      });
+    }
+
+    charts[q.id] = new Chart(cv, {
+      type: "bar",
+      data: { labels, datasets },
+      options: {
+        indexAxis: "y",
+        responsive: true,
+        maintainAspectRatio: false,
+        layout: { padding: { right: 54, left: 2 } },
+        scales: {
+          x: {
+            display: false,
+            grid: { display: false },
+            suggestedMax: Math.max(...datasets.flatMap(d => d.data)) * 1.15 + 0.5
+          },
+          y: {
+            grid: { display: false },
+            ticks: {
+              font: { size: 11 },
+              color: C.ink,
+              autoSkip: false
+            }
+          }
+        },
+        plugins: {
+          legend: {
+            display: compare && getActiveFiltersCount() > 0,
+            position: "bottom",
+            labels: {
+              boxWidth: 11,
+              boxHeight: 11,
+              font: { size: 11 },
+              usePointStyle: true,
+              padding: 12
+            }
+          },
+          tooltip: {
+            callbacks: {
+              title: (it) => fullOptions[it[0].dataIndex],
+              label: (it) => {
+                const den = it.dataset._den;
+                const v = it.raw;
+                const pct = den ? ((v / den) * 100).toFixed(1) : 0;
+                return `${it.dataset.label}: ${v} người (${pct}%)`;
+              }
+            }
+          },
+          datalabels: {
+            anchor: "end",
+            align: "end",
+            clamp: true,
+            color: (ctx) => ctx.datasetIndex === 0 ? C.burg : "#7d828b",
+            font: (ctx) => ({ size: 10, weight: ctx.datasetIndex === 0 ? "700" : "600" }),
+            formatter: (v, ctx) => {
+              const den = ctx.dataset._den;
+              if (v === 0) return "";
+              const pct = den ? Math.round((v / den) * 100) : 0;
+              return `${v} (${pct}%)`;
+            }
+          }
+        }
+      }
+    });
+  }
+}
+
+// Initial load
+buildCats();
+renderAll();
+</script>
+<script src="../../assets/nav.js"></script>
+</body>
+</html>

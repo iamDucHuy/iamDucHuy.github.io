@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VinUni Datathon 2026 | Nguyen Duc Huy</title>
+<meta name="description" content="Seasonality, promotions, customer segments, and a daily revenue model for a simulated fashion e-commerce company.">
+<meta property="og:title" content="VinUni Datathon 2026 | Nguyen Duc Huy">
+<meta property="og:description" content="Seasonality, promotions, customer segments, and a daily revenue model for a simulated fashion e-commerce company.">
+<meta property="og:type" content="website">
+<link rel="alternate" hreflang="vi" href="../vi/projects/datathon.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'%3E%3Cpath fill='%230B5F6B' d='M0 0h4v4H0z'/%3E%3Cpath fill='%23E9B777' d='M2 2h2v2H2z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap top"><a class="name" href="../index.html">Nguyen Duc Huy</a>
+<div class="right"><nav aria-label="Main"><a href="../index.html#projects">Projects</a><a href="../index.html#skills">Skills</a><a href="../index.html#about">About</a><a href="../assets/Nguyen-Duc-Huy-CV.pdf">CV (PDF)</a></nav><div class="lang" role="group" aria-label="Language"><span aria-current="true">EN</span><a href="../vi/projects/datathon.html" lang="vi" hreflang="vi" data-lang title="Tiếng Việt">VI</a></div></div></header>
+<div class="backbar"><div class="wrap"><a class="back" href="../index.html#projects" data-back><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg><span>Back</span></a></div></div>
+<main id="main">
+
+<div class="wrap case"><h1>VinUni Datathon 2026: fashion e-commerce</h1><p class="lead">Our team of three had ten years of simulated sales data for a Vietnamese online fashion company. We looked for what drives revenue, then modeled it day by day.</p></div>
+<div class="band white"><div class="wrap text">
+<section><h2>The data</h2><div><p>Fourteen linked files from July 2012 to December 2022, including 646,945 orders, 121,930 customers, web traffic, inventory, returns, and promotions. The organizers simulated the company, so the figures don’t describe a real business.</p></div></section>
+<section><h2>Sales follow the same calendar every year</h2><div><p>April to June is the high season, at 1.3 to 1.8 times the yearly average. November to January is the low season, usually 0.4 to 0.7 times.</p>
+<figure class="quilt nums" style="margin-top:1.5rem"><table aria-label="Revenue index by month and year"></table><div class="key"><span>Below average</span><i></i><span>Above average</span></div></figure></div></section>
+<section><h2>Promotions brought smaller orders</h2><div><p>Orders with a promotion averaged 18,895 VND, against 27,565 VND without one. That is 31% less, for about the same number of items. We suggested replacing blanket discounts with offers that need a minimum order value.</p></div></section>
+<section><h2>Few customers came back</h2><div><p>Only 1% to 6% of customers bought again the following month. For those who did return, the typical gap was 144 days. We suggested contacting customers around day 120, before that gap passes.</p>
+<div class="scroll"><table class="plain"><caption>Customer groups by recency, frequency, and spending</caption><thead><tr><th>Group</th><th class="n">Share of customers</th></tr></thead><tbody><tr><td>Champions</td><td class="n">30.8%</td></tr><tr><td>Loyal</td><td class="n">16.7%</td></tr><tr><td>Needs attention</td><td class="n">16.5%</td></tr><tr><td>At risk</td><td class="n">36.0%</td></tr></tbody></table></div>
+<p>The average champion spent about 16 times as much as the average at-risk customer.</p></div></section>
+<section><h2>The revenue model</h2><div><p>We trained LightGBM on past revenue, calendar patterns, web traffic, promotions, and stock levels, and always tested it on later dates than it was trained on.</p>
+<div class="scroll"><table class="plain"><caption>Average result across time-based test periods</caption><thead><tr><th>Version</th><th class="n">Test periods</th><th class="n">R²</th></tr></thead><tbody><tr><td>First model, without order data</td><td class="n">5</td><td class="n">0.63</td></tr><tr><td>Final model, with order data</td><td class="n">3</td><td class="n">0.91</td></tr></tbody></table></div></div></section>
+<section><h2>What the 0.91 does and doesn’t mean</h2><div><p>The final model uses the number of orders placed on the same day. That makes it good at estimating today’s revenue before the books close, which is called nowcasting. The two versions were also tested on different periods, so their scores aren’t a like-for-like comparison.</p><p>It isn’t a long-range forecast. For 2023 and 2024 the order counts don’t exist yet, and the predictions flatten out. A fairer forecasting model would use only what is known in advance, and would be tested over the same 18-month horizon.</p></div></section>
+</div></div><div class="wrap next"><a href="../index.html#projects">All projects</a><a href="pnj.html">Next: PNJ workforce analysis</a></div>
+</main>
+<footer class="foot"><div class="wrap"><h2>Get in touch</h2><ul><li><a href="tel:+84388680857">0388 680 857</a></li><li><a href="mailto:ndhuy1807@gmail.com">ndhuy1807@gmail.com</a></li><li><a href="https://www.linkedin.com/in/duchuy1807/">LinkedIn</a></li><li><a href="https://github.com/iamDucHuy">GitHub</a></li></ul></div></footer>
+<script src="../assets/quilt.js"></script><script src="../assets/nav.js"></script>
+</body>
+</html>

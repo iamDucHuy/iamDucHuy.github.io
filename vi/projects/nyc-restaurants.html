@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard kiểm tra nhà hàng New York | Nguyễn Đức Huy</title>
+<meta name="description" content="Khám phá điểm kiểm tra nhà hàng New York theo năm, quận và loại món ăn.">
+<meta property="og:title" content="Dashboard kiểm tra nhà hàng New York | Nguyễn Đức Huy">
+<meta property="og:description" content="Khám phá điểm kiểm tra nhà hàng New York theo năm, quận và loại món ăn.">
+<meta property="og:type" content="website">
+<link rel="alternate" hreflang="en" href="../../projects/nyc-restaurants.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'%3E%3Cpath fill='%230B5F6B' d='M0 0h4v4H0z'/%3E%3Cpath fill='%23E9B777' d='M2 2h2v2H2z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/fonts.css">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Chuyển đến nội dung</a>
+<header class="wrap top"><a class="name" href="../index.html">Nguyễn Đức Huy</a>
+<div class="right"><nav aria-label="Điều hướng chính"><a href="../index.html#projects">Dự án</a><a href="../index.html#skills">Kỹ năng</a><a href="../index.html#about">Giới thiệu</a><a href="../../assets/Nguyen-Duc-Huy-CV-VI.pdf">CV (PDF)</a></nav><div class="lang" role="group" aria-label="Ngôn ngữ"><a href="../../projects/nyc-restaurants.html" lang="en" hreflang="en" data-lang title="English">EN</a><span aria-current="true">VI</span></div></div></header>
+<div class="backbar"><div class="wrap"><a class="back" href="../index.html#projects" data-back><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg><span>Quay lại</span></a></div></div>
+<main id="main">
+
+<div class="wrap case"><h1>Kiểm tra nhà hàng New York</h1><p class="lead">Thanh tra cộng điểm cho mỗi vi phạm, nên điểm càng thấp càng tốt. Chọn một quận trên bản đồ hoặc dùng bộ lọc để so sánh.</p></div>
+<div class="dash"><div class="wrap">
+<div class="ctrl"><label for="fy">Năm<select id="fy"></select></label><label for="fc">Loại món ăn<select id="fc"></select></label><label for="fb">Quận<select id="fb"></select></label><button id="reset" type="button">Xóa bộ lọc</button></div>
+<p class="sum" id="sum" aria-live="polite"></p>
+<div class="gridd">
+<div><h2>Điểm trung bình theo quận</h2><p class="sub">Màu đậm hơn nghĩa là điểm cao hơn, tức là kém hơn. Màu chỉ so sánh năm quận với nhau, và chênh lệch thường nhỏ.</p><svg id="map" class="map" role="group" aria-label="Bản đồ năm quận"></svg></div>
+<div><h2>Điểm trung bình theo loại món ăn</h2><p class="sub">Vạch cam là trung bình của mọi loại món ăn. Nhóm dưới 30 lượt kiểm tra được ẩn đi.</p><div id="cui"></div></div>
+<div><h2>Tỷ lệ lượt kiểm tra theo khoảng điểm</h2><p class="sub">Theo mốc xếp hạng A, B, C của thành phố.</p><div class="bands" id="bands"></div><div class="leg" id="leg"></div></div>
+<div><h2>Vi phạm phổ biến nhất</h2><p class="sub">Chọn một mã để đọc ý nghĩa. Đây là mười mã phổ biến nhất trong cả giai đoạn.</p><div id="vio"></div></div>
+</div></div></div>
+<div class="band"><div class="wrap text">
+<section><h2>Dữ liệu cho thấy gì</h2><div><ul><li>Khoảng 65% lượt kiểm tra đạt mức A.</li><li>Các quận khá sát nhau. Điểm trung bình từ 14,1 ở Bronx đến 15,3 ở Staten Island.</li><li>Loại món ăn chênh lệch nhiều hơn. Tiệm donut trung bình 10,6 điểm, còn nhà hàng Mỹ Latinh là 16,1.</li><li>Vi phạm phổ biến nhất liên quan đến thiết bị và bề mặt khó vệ sinh, không phải bản thân thực phẩm.</li></ul></div></section>
+<section><h2>Cách xây dựng</h2><div><p>Đây là bài nhóm của môn trực quan hóa dữ liệu. Bản gốc là một ứng dụng Streamlit viết bằng Python. Ứng dụng làm sạch khoảng 400.000 dòng vi phạm bằng pandas, ghép với ranh giới quận bằng GeoPandas, vẽ biểu đồ bằng Plotly và bản đồ bằng Folium.</p><p>Trang này là phiên bản web dựng lại. Tệp gốc có một dòng cho mỗi vi phạm, nên ở đây mỗi lượt kiểm tra chỉ được tính một lần. Nếu bỏ qua bước này, nhà hàng có nhiều vi phạm sẽ kéo điểm trung bình lên.</p></div></section>
+<section><h2>Bài học về biểu đồ gây hiểu lầm</h2><div><p>Ứng dụng Streamlit còn có một biểu đồ loại món ăn với trục bị cắt, đặt cạnh phân bố điểm đầy đủ. Chênh lệch nhỏ trông rất lớn ở biểu đồ đầu và bình thường ở biểu đồ sau. Vì vậy các thanh trên trang này đều bắt đầu từ 0.</p></div></section>
+<section><h2>Nguồn</h2><div><p>Kết quả kiểm tra nhà hàng của Sở Y tế thành phố New York, công bố trên NYC Open Data. Trang này gồm các lượt kiểm tra có chấm điểm từ tháng 1/2014 đến tháng 8/2017.</p></div></section>
+</div></div><div class="wrap next"><a href="../index.html#projects">Tất cả dự án</a><a href="datathon.html">Tiếp theo: VinUni Datathon</a></div>
+</main>
+<footer class="foot"><div class="wrap"><h2>Liên hệ</h2><ul><li><a href="tel:+84388680857">0388 680 857</a></li><li><a href="mailto:ndhuy1807@gmail.com">ndhuy1807@gmail.com</a></li><li><a href="https://www.linkedin.com/in/duchuy1807/">LinkedIn</a></li><li><a href="https://github.com/iamDucHuy">GitHub</a></li></ul></div></footer>
+<script src="../../assets/nyc-data.js"></script><script src="../../assets/nyc.js"></script><script src="../../assets/nav.js"></script>
+</body>
+</html>

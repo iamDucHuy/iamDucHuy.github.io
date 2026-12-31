@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workforce survey dashboard (simulated data) | Nguyen Duc Huy</title>
+<meta name="robots" content="noindex">
+<script src="../assets/vendor/chart.umd.js"></script>
+<script src="../assets/vendor/chartjs-plugin-datalabels.min.js"></script>
+<link rel="stylesheet" href="../assets/fonts.css">
+<style>
+:root {
+  --bg: #F0F4FA;
+  --panel: #FFFFFF;
+  --ink: #0D1F3C;
+  --muted: #5A6A84;
+  --burg: #1A3A6B;
+  --burg2: #1F4A89;
+  --gold: #C8950A;
+  --gold-soft: #E6B800;
+  --slate: #8FA3C0;
+  --line: #D0DCF0;
+  --green: #1A7A4A;
+  --red: #C0463B;
+  --shadow: 0 6px 22px rgba(10,30,70,.09);
+  --shadow-lg: 0 10px 30px rgba(10,30,70,.14);
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  background-image: radial-gradient(circle at 12% -8%, rgba(200, 149, 10, .07), transparent 40%),
+                    radial-gradient(circle at 92% 4%, rgba(26, 58, 107, .07), transparent 36%);
+  background-attachment: fixed;
+  line-height: 1.5;
+}
+.wrap {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px 24px 70px;
+}
+
+/* Masthead */
+.mast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 20px;
+  margin-bottom: 20px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.logo {
+  font-family: "Bricolage Grotesque Variable", sans-serif;
+  font-weight: 800;
+  font-size: 44px;
+  letter-spacing: .5px;
+  color: var(--burg);
+  line-height: .9;
+}
+.logo span { color: var(--gold); }
+.mast h1 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+  color: var(--muted);
+  letter-spacing: .3px;
+  max-width: 600px;
+}
+.tot {
+  text-align: right;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+}
+.tot .num-wrap {
+  display: flex;
+  flex-direction: column;
+}
+.tot .num {
+  font-family: "Bricolage Grotesque Variable", sans-serif;
+  font-weight: 800;
+  font-size: 34px;
+  color: var(--burg);
+  line-height: 1;
+}
+.tot .lbl {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* Layout */
+.layout {
+  display: flex;
+  gap: 24px;
+  margin-top: 20px;
+}
+@media (max-width: 1024px) {
+  .layout {
+    flex-direction: column;
+  }
+}
+
+/* Sidebar for Filters */
+.sidebar {
+  width: 310px;
+  flex-shrink: 0;
+  align-self: flex-start;
+  position: sticky;
+  top: 20px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  max-height: calc(100vh - 40px);
+  display: flex;
+  flex-direction: column;
+}
+@media (max-width: 1024px) {
+  .sidebar {
+    width: 100%;
+    position: relative;
+    top: 0;
+    max-height: none;
+  }
+}
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1.5px solid var(--line);
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+}
+.sidebar-header h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--burg);
+}
+.btn-reset {
+  background: rgba(26, 58, 107, 0.08);
+  border: 1px solid rgba(26, 58, 107, 0.15);
+  color: var(--burg);
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.btn-reset:hover {
+  background: var(--burg);
+  color: #fff;
+  border-color: var(--burg);
+}
+.sidebar-scroll {
+  overflow-y: auto;
+  flex-grow: 1;
+  padding-right: 4px;
+}
+/* Custom scrollbar for sidebar */
+.sidebar-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 99px;
+}
+.sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--slate);
+}
+
+/* Filter Group styling */
+.filter-group {
+  margin-bottom: 20px;
+}
+.filter-group-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 10px;
+  letter-spacing: 0.3px;
+  border-left: 3px solid var(--gold);
+  padding-left: 8px;
+}
+.filter-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.filter-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.15s;
+}
+.filter-checkbox:hover {
+  color: var(--ink);
+}
+.filter-checkbox input {
+  display: none;
+}
+.custom-chk {
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+  display: inline-block;
+  position: relative;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.filter-checkbox input:checked + .custom-chk {
+  background: var(--burg);
+  border-color: var(--burg);
+}
+.filter-checkbox input:checked + .custom-chk::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 5px;
+  height: 9px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.filter-checkbox input:checked ~ span {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Advanced filters collapsible */
+.filter-advanced {
+  border-top: 1px dashed var(--line);
+  padding-top: 16px;
+  margin-top: 16px;
+}
+.filter-advanced summary {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  margin-bottom: 14px;
+}
+.filter-advanced summary:hover {
+  color: var(--gold);
+}
+
+/* Main panel content */
+.main-content {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Subbar */
+.subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 12px 18px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+.cats {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.cat {
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 8px;
+  transition: .15s;
+}
+.cat:hover {
+  color: var(--ink);
+  background: rgba(26,58,107,.08);
+}
+.cat.active {
+  color: var(--burg);
+  background: rgba(26,58,107,.10);
+}
+.cmp {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+  user-select: none;
+  cursor: pointer;
+}
+.tog {
+  width: 42px;
+  height: 23px;
+  border-radius: 999px;
+  background: var(--line);
+  position: relative;
+  transition: .2s;
+  flex: none;
+}
+.tog::after {
+  content: "";
+  position: absolute;
+  top: 2.5px;
+  left: 2.5px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,.2);
+  transition: .2s;
+}
+.cmp.on .tog {
+  background: var(--gold);
+}
+.cmp.on .tog::after {
+  left: 21.5px;
+}
+
+/* Active tags bar */
+.active-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+  align-items: center;
+}
+.active-tags-lbl {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-right: 4px;
+}
+.tag-pill {
+  background: rgba(26,58,107,0.08);
+  border: 1px solid rgba(26,58,107,0.18);
+  color: var(--burg2);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 99px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tag-pill button {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-weight: bold;
+  padding: 0;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+}
+.tag-pill button:hover {
+  color: var(--burg);
+}
+
+/* Banner for dynamic feedback */
+.banner {
+  background: linear-gradient(100deg, var(--burg), var(--burg2));
+  color: #fff;
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow);
+  animation: rise .4s ease both;
+}
+.banner .big {
+  font-family: "Bricolage Grotesque Variable", sans-serif;
+  font-weight: 800;
+  font-size: 20px;
+}
+.banner .meta {
+  font-size: 13.5px;
+  opacity: .92;
+}
+.banner .pill {
+  margin-left: auto;
+  background: rgba(255,255,255,.16);
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.smallwarn {
+  font-size: 12px;
+  color: #fff;
+  background: var(--red);
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
+
+/* Grid of Chart Cards */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+@media (max-width: 768px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .logo {
+    font-size: 34px;
+  }
+}
+
+/* Chart Card */
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 20px 20px 14px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  animation: rise .4s ease both;
+  position: relative;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.card-title-area {
+  flex-grow: 1;
+}
+.card h3 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.4;
+}
+.card .sub {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.card .sub b {
+  color: var(--burg);
+}
+.tag {
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+/* Segment control for chart type toggle */
+.chart-toggle-control {
+  display: inline-flex;
+  background: rgba(0, 0, 0, 0.04);
+  padding: 2px;
+  border-radius: 8px;
+  border: none;
+  flex-shrink: 0;
+}
+.chart-toggle-control button {
+  background: transparent;
+  border: none;
+  padding: 4px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--muted);
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.chart-toggle-control button.active {
+  background: #fff;
+  color: var(--burg);
+  box-shadow: 0 1px 3px rgba(0,0,0,.1);
+}
+
+/* Canvas Viewport */
+.cv {
+  position: relative;
+  width: 100%;
+  margin-top: 14px;
+}
+
+/* Mobile Toggle Sidebar Button */
+.toggle-sidebar-btn {
+  display: none;
+  background: var(--burg);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 12px 18px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: var(--shadow);
+  margin-bottom: 12px;
+  width: 100%;
+}
+.toggle-sidebar-btn:hover {
+  background: var(--burg2);
+}
+@media (max-width: 1024px) {
+  .toggle-sidebar-btn {
+    display: flex;
+  }
+  .sidebar-scroll {
+    display: none;
+  }
+  .sidebar-scroll.show {
+    display: block;
+    margin-top: 16px;
+  }
+}
+
+/* Footer */
+.foot {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 38px;
+  line-height: 1.6;
+}
+</style>
+<style>.demo{position:sticky;top:0;z-index:20;background:#10272B;color:#fff;padding:.5rem 24px;font-size:15px;display:flex;align-items:center;gap:.4rem 1.6rem;flex-wrap:wrap}
+.dnote{margin:0;padding:.7rem 24px;font-size:15px;background:#FFF3DC;color:#10272B}.demo a{color:#fff}.demo .back{display:inline-flex;align-items:center;gap:.6rem;min-height:2.75rem;font-weight:500;text-decoration:none}.demo .back:hover{color:#F3B24F}
+.demo .lang{margin-left:auto;display:inline-flex;border:1.5px solid #fff;border-radius:4px;overflow:hidden;font-weight:500}.demo .lang>*{padding:.35rem .75rem;text-decoration:none}.demo .lang [aria-current]{background:#fff;color:#10272B}
+.demo :focus-visible{outline:3px solid #F3B24F;outline-offset:2px}.sidebar{top:88px!important;max-height:calc(100vh - 108px)!important}@media(max-width:1024px){.sidebar{top:0!important;max-height:none!important}}</style>
+</head>
+<body>
+<div class="demo"><a class="back" href="../projects/pnj.html" data-back><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg><span>Back</span></a><div class="lang" role="group" aria-label="Language"><span aria-current="true">EN</span><a href="../vi/demo/workforce-dashboard.html" lang="vi" data-lang title="Tiếng Việt">VI</a></div></div><p class="dnote">Every response here is simulated. The real survey data is private.</p>
+<div class="wrap">
+  <div class="mast">
+    <div class="brand">
+      <div><strong style="font-size:24px;color:var(--burg)">Retail workforce survey</strong><h1>Demo dashboard with simulated data</h1></div>
+    </div>
+    <div class="tot">
+      <div class="num-wrap">
+        <div class="num" id="totNum">120</div>
+        <div class="lbl">Selected</div>
+      </div>
+      <div style="border-left:1px solid var(--line); height:32px; width:1px;"></div>
+      <div class="num-wrap" style="text-align:left;">
+        <div class="num" style="color:var(--muted); font-size:24px;">120</div>
+        <div class="lbl">Total</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note" style="font-size:12.5px;color:var(--muted);margin:0px 0 16px;line-height:1.6;border-left:3px solid var(--gold-soft);padding:6px 0 6px 12px">
+    Percentages are based on the selected group (n is shown on each chart). For questions with several answers, the total can pass 100%. Treat groups under 15 people with caution.
+  </div>
+
+    <button class="toggle-sidebar-btn" onclick="toggleSidebar()">
+    <span>🔍 Filters</span>
+    <span id="activeFilterCount" style="background:#fff; color:var(--burg); border-radius:50%; width:20px; height:20px; display:inline-flex; align-items:center; justify-content:center; font-size:11px;">0</span>
+  </button>
+
+  <div class="layout">
+        <div class="sidebar">
+      <div class="sidebar-header">
+        <h2>Filters</h2>
+        <button class="btn-reset" onclick="resetFilters()">Reset</button>
+      </div>
+      <div class="sidebar-scroll" id="sidebarContent">
+                <div class="filter-group">
+          <div class="filter-group-title">Gender</div>
+          <div class="filter-options">
+            <label class="filter-checkbox">
+              <input type="checkbox" data-filter="gender" value="Male" onchange="toggleFilter(this)">
+              <span class="custom-chk"></span> Male
+            </label>
+            <label class="filter-checkbox">
+              <input type="checkbox" data-filter="gender" value="Female" onchange="toggleFilter(this)">
+              <span class="custom-chk"></span> Female
+            </label>
+          </div>
+        </div>
+        
+                <div class="filter-group">
+          <div class="filter-group-title">Age group</div>
+          <div class="filter-options">
+            <label class="filter-checkbox">
+              <input type="checkbox" data-filter="age" value="Under 22" onchange="toggleFilter(this)">
+              <span class="custom-chk"></span> Under 22
+            </label>
+            <label class="filter-checkbox">
+              <input type="checkbox" data-filter="age" value="22 to 25" onchange="toggleFilter(this)">
+              <span class="custom-chk"></span> 22 to 25
+            </label>
+            <label class="filter-checkbox">
+              <input type="checkbox" data-filter="age" value="26 to 30" onchange="toggleFilter(this)">
+              <span class="custom-chk"></span> 26 to 30
+            </label>
+            <label class="filter-checkbox">
+              <input type="checkbox" data-filter="age" value="Over 30" onchange="toggleFilter(this)">
+              <span class="custom-chk"></span> Over 30
+            </label>
+          </div>
+        </div>
+
+                <div class="filter-group">
+          <div class="filter-group-title">Marital status</div>
+          <div class="filter-options">
+            <label class="filter-checkbox">
+              <input type="checkbox" data-filter="marital_status_custom" value="Not married" onchange="toggleFilter(this)">
+              <span class="custom-chk"></span> Not married
+            </label>
+            <label class="filter-checkbox">
+              <input type="checkbox" data-filter="marital_status_custom" value="Married" onchange="toggleFilter(this)">
+              <span class="custom-chk"></span> Married
+            </label>
+          </div>
+        </div>
+
+                <div class="filter-group">
+          <div class="filter-group-title">Children</div>
+          <div class="filter-options">
+            <label class="filter-checkbox">
+              <input type="checkbox" data-filter="has_children_custom" value="No children" onchange="toggleFilter(this)">
+              <span class="custom-chk"></span> No children
+            </label>
+            <label class="filter-checkbox">
+              <input type="checkbox" data-filter="has_children_custom" value="With children" onchange="toggleFilter(this)">
+              <span class="custom-chk"></span> With children
+            </label>
+          </div>
+        </div>
+
+                <div class="filter-group">
+          <div class="filter-group-title">Time in the job</div>
+          <div class="filter-options">
+            <label class="filter-checkbox">
+              <input type="checkbox" data-filter="tenure" value="Under 6 months" onchange="toggleFilter(this)">
+              <span class="custom-chk"></span> Under 6 months
+            </label>
+            <label class="filter-checkbox">
+              <input type="checkbox" data-filter="tenure" value="6 months to 1 year" onchange="toggleFilter(this)">
+              <span class="custom-chk"></span> 6 months to 1 year
+            </label>
+            <label class="filter-checkbox">
+              <input type="checkbox" data-filter="tenure" value="1 to 3 years" onchange="toggleFilter(this)">
+              <span class="custom-chk"></span> 1 to 3 years
+            </label>
+            <label class="filter-checkbox">
+              <input type="checkbox" data-filter="tenure" value="Over 3 years" onchange="toggleFilter(this)">
+              <span class="custom-chk"></span> Over 3 years
+            </label>
+          </div>
+        </div>
+
+                <details class="filter-advanced">
+          <summary>More filters ▾</summary>
+                    <div class="filter-group">
+            <div class="filter-group-title">Education</div>
+            <div class="filter-options">
+              <label class="filter-checkbox">
+                <input type="checkbox" data-filter="education" value="High school or vocational" onchange="toggleFilter(this)">
+                <span class="custom-chk"></span> High school or vocational
+              </label>
+              <label class="filter-checkbox">
+                <input type="checkbox" data-filter="education" value="College diploma" onchange="toggleFilter(this)">
+                <span class="custom-chk"></span> College diploma
+              </label>
+              <label class="filter-checkbox">
+                <input type="checkbox" data-filter="education" value="University degree or higher" onchange="toggleFilter(this)">
+                <span class="custom-chk"></span> University or higher
+              </label>
+            </div>
+          </div>
+                    <div class="filter-group">
+            <div class="filter-group-title">Earlier sales experience</div>
+            <div class="filter-options">
+              <label class="filter-checkbox">
+                <input type="checkbox" data-filter="sales_experience" value="None, first sales job" onchange="toggleFilter(this)">
+                <span class="custom-chk"></span> None, first sales job
+              </label>
+              <label class="filter-checkbox">
+                <input type="checkbox" data-filter="sales_experience" value="Yes, under 1 year" onchange="toggleFilter(this)">
+                <span class="custom-chk"></span> Under 1 year
+              </label>
+              <label class="filter-checkbox">
+                <input type="checkbox" data-filter="sales_experience" value="Yes, 1 to 3 years" onchange="toggleFilter(this)">
+                <span class="custom-chk"></span> 1 to 3 years
+              </label>
+              <label class="filter-checkbox">
+                <input type="checkbox" data-filter="sales_experience" value="Over 3 years" onchange="toggleFilter(this)">
+                <span class="custom-chk"></span> Over 3 years
+              </label>
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+
+        <div class="main-content">
+            <div class="subbar">
+        <div class="cats" id="cats"></div>
+        <div class="cmp on" id="cmpToggle" onclick="toggleCompare()"><div class="tog"></div><span>Compare with everyone</span></div>
+      </div>
+
+            <div class="active-tags" id="activeTagsContainer" style="display: none;">
+        <span class="active-tags-lbl">Active filters:</span>
+              </div>
+
+            <div class="banner" id="banner" style="display:none"></div>
+
+            <div class="grid" id="grid"></div>
+    </div>
+  </div>
+
+  <div class="foot">All 120 responses on this page are randomly generated. They do not describe any real company or employee.</div>
+</div>
+
+<script>
+// Raw data array
+const RAW_DATA = [{"gender":"Male","age":"Over 30","education":"High school or vocational","marital_status":"Married, no children","commute_time":"15 to 30 minutes","sales_experience":"Yes, 1 to 3 years","reason_join":"Professional workplace;Close to home;No degree needed","job_expectation":"Strongly agree","training_usefulness":"Sometimes useful on the job","support_in_shift":"Strongly agree","manager_presence":"Disagree","comfortable_feedback":"Strongly disagree","kpi_level":"A bit high, but possible","kpi_pressure":"Neutral","income_worth":"Strongly agree","training_readiness":"Agree","satisfied_benefit":"Company anniversary bonus;Maternity benefits","lunch_time":"Strongly disagree","after_work_energy":"Hard to manage, affects my life a lot","family_support":"Disagree","motivation":"Work environment;Brand image;Gaining experience;Promotion prospects;Friendly coworkers","daily_difficulties":"Remembering hundreds of products","wanted_change":"No comment, or satisfied;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"1 to 3 years"},{"gender":"Female","age":"26 to 30","education":"University degree or higher","marital_status":"Married, no children","commute_time":"15 to 30 minutes","sales_experience":"None, first sales job","reason_join":"No degree needed","job_expectation":"Disagree","training_usefulness":"Rarely useful on the job","support_in_shift":"Agree","manager_presence":"Strongly agree","comfortable_feedback":"Agree","kpi_level":"Too high, very hard to reach","kpi_pressure":"Strongly disagree","income_worth":"Strongly disagree","training_readiness":"Disagree","satisfied_benefit":"Free uniform;Maternity benefits","lunch_time":"Agree","after_work_energy":"Works very well","family_support":"Disagree","motivation":"Pay and bonuses;Brand image;Promotion prospects","daily_difficulties":"Difficult customers or complaints;Remembering hundreds of products","wanted_change":"More reliable computers and equipment","tenure":"Under 6 months"},{"gender":"Female","age":"22 to 25","education":"High school or vocational","marital_status":"Married, no children","commute_time":"15 to 30 minutes","sales_experience":"None, first sales job","reason_join":"Good pay;Professional workplace;Close to home","job_expectation":"Strongly agree","training_usefulness":"Far from the real job","support_in_shift":"Disagree","manager_presence":"Strongly agree","comfortable_feedback":"Agree","kpi_level":"A bit high, but possible","kpi_pressure":"Strongly disagree","income_worth":"Strongly disagree","training_readiness":"Strongly agree","satisfied_benefit":"Health insurance;Paid leave;Free uniform","lunch_time":"Strongly agree","after_work_energy":"Sometimes inconvenient","family_support":"Neutral","motivation":"Brand image;Gaining experience;Friendly coworkers","daily_difficulties":"Serving customers all shift without a pause;Regular product knowledge tests","wanted_change":"More flexible shifts;More reliable computers and equipment","tenure":"Over 3 years"},{"gender":"Male","age":"26 to 30","education":"College diploma","marital_status":"Married, no children","commute_time":"Under 15 minutes","sales_experience":"None, first sales job","reason_join":"Professional workplace","job_expectation":"Agree","training_usefulness":"Rarely useful on the job","support_in_shift":"Disagree","manager_presence":"Strongly disagree","comfortable_feedback":"Agree","kpi_level":"About right","kpi_pressure":"Strongly disagree","income_worth":"Strongly disagree","training_readiness":"Agree","satisfied_benefit":"Health insurance;Travel or meal allowance;Maternity benefits","lunch_time":"Strongly disagree","after_work_energy":"Hard to manage, affects my life a lot","family_support":"Agree","motivation":"Work environment;Brand image;Gaining experience;Friendly coworkers","daily_difficulties":"","wanted_change":"Clearer targets and bonus rules","tenure":"1 to 3 years"},{"gender":"Male","age":"Under 22","education":"College diploma","marital_status":"Married, no children","commute_time":"46 to 60 minutes","sales_experience":"Over 3 years","reason_join":"Professional workplace;No degree needed","job_expectation":"Disagree","training_usefulness":"Far from the real job","support_in_shift":"Strongly agree","manager_presence":"Disagree","comfortable_feedback":"Strongly disagree","kpi_level":"A bit high, but possible","kpi_pressure":"Strongly disagree","income_worth":"Strongly agree","training_readiness":"Disagree","satisfied_benefit":"Company anniversary bonus","lunch_time":"Agree","after_work_energy":"Works very well","family_support":"Disagree","motivation":"Work environment;Brand image;Gaining experience;Promotion prospects;Friendly coworkers","daily_difficulties":"Serving customers all shift without a pause","wanted_change":"No comment, or satisfied","tenure":"1 to 3 years"},{"gender":"Female","age":"Over 30","education":"University degree or higher","marital_status":"Has children","commute_time":"Under 15 minutes","sales_experience":"Yes, under 1 year","reason_join":"Large, trusted brand;Professional workplace;Close to home","job_expectation":"Neutral","training_usefulness":"Far from the real job","support_in_shift":"Agree","manager_presence":"Disagree","comfortable_feedback":"Neutral","kpi_level":"About right","kpi_pressure":"Agree","income_worth":"Strongly disagree","training_readiness":"Agree","satisfied_benefit":"Company anniversary bonus","lunch_time":"Strongly disagree","after_work_energy":"Works very well","family_support":"Neutral","motivation":"Brand image;Gaining experience;Friendly coworkers","daily_difficulties":"Difficult customers or complaints;Serving customers all shift without a pause;Regular product knowledge tests","wanted_change":"No comment, or satisfied","tenure":"Under 6 months"},{"gender":"Male","age":"Over 30","education":"High school or vocational","marital_status":"Married, no children","commute_time":"Over 60 minutes","sales_experience":"None, first sales job","reason_join":"Good pay;Likes the products and meeting customers;Close to home","job_expectation":"Disagree","training_usefulness":"Sometimes useful on the job","support_in_shift":"Disagree","manager_presence":"Strongly disagree","comfortable_feedback":"Strongly disagree","kpi_level":"Fairly easy","kpi_pressure":"Strongly agree","income_worth":"Agree","training_readiness":"Agree","satisfied_benefit":"Health insurance;Company anniversary bonus;Free uniform","lunch_time":"Strongly disagree","after_work_energy":"Works very well","family_support":"Agree","motivation":"Work environment;Brand image;Gaining experience;Friendly coworkers","daily_difficulties":"Reaching targets at month end;Remembering hundreds of products","wanted_change":"More flexible shifts;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"Under 6 months"},{"gender":"Female","age":"Under 22","education":"High school or vocational","marital_status":"Single","commute_time":"46 to 60 minutes","sales_experience":"Yes, under 1 year","reason_join":"Large, trusted brand;No degree needed","job_expectation":"Strongly agree","training_usefulness":"Far from the real job","support_in_shift":"Agree","manager_presence":"Strongly agree","comfortable_feedback":"Neutral","kpi_level":"Too high, very hard to reach","kpi_pressure":"Agree","income_worth":"Agree","training_readiness":"Strongly disagree","satisfied_benefit":"Company anniversary bonus;Paid leave;Free uniform","lunch_time":"Strongly agree","after_work_energy":"Sometimes inconvenient","family_support":"Strongly agree","motivation":"Work environment;Brand image;Gaining experience","daily_difficulties":"","wanted_change":"No comment, or satisfied;More reliable computers and equipment","tenure":"Under 6 months"},{"gender":"Female","age":"Under 22","education":"University degree or higher","marital_status":"Single","commute_time":"46 to 60 minutes","sales_experience":"Over 3 years","reason_join":"Professional workplace","job_expectation":"Neutral","training_usefulness":"Far from the real job","support_in_shift":"Agree","manager_presence":"Neutral","comfortable_feedback":"Strongly agree","kpi_level":"About right","kpi_pressure":"Strongly disagree","income_worth":"Strongly agree","training_readiness":"Strongly disagree","satisfied_benefit":"Health insurance;Free uniform","lunch_time":"Neutral","after_work_energy":"Works very well","family_support":"Strongly agree","motivation":"","daily_difficulties":"","wanted_change":"No comment, or satisfied;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"6 months to 1 year"},{"gender":"Female","age":"Under 22","education":"High school or vocational","marital_status":"Married, no children","commute_time":"31 to 45 minutes","sales_experience":"Yes, 1 to 3 years","reason_join":"Good pay;Large, trusted brand;Professional workplace;Close to home","job_expectation":"Neutral","training_usefulness":"Rarely useful on the job","support_in_shift":"Disagree","manager_presence":"Agree","comfortable_feedback":"Strongly disagree","kpi_level":"About right","kpi_pressure":"Agree","income_worth":"Disagree","training_readiness":"Agree","satisfied_benefit":"Travel or meal allowance","lunch_time":"Strongly disagree","after_work_energy":"Hard to manage, affects my life a lot","family_support":"Agree","motivation":"Work environment;Brand image;Gaining experience;Promotion prospects","daily_difficulties":"Regular product knowledge tests","wanted_change":"No comment, or satisfied","tenure":"1 to 3 years"},{"gender":"Male","age":"Under 22","education":"College diploma","marital_status":"Married, no children","commute_time":"15 to 30 minutes","sales_experience":"Yes, under 1 year","reason_join":"Good pay;Likes the products and meeting customers;No degree needed","job_expectation":"Disagree","training_usefulness":"Far from the real job","support_in_shift":"Agree","manager_presence":"Strongly agree","comfortable_feedback":"Agree","kpi_level":"Too high, very hard to reach","kpi_pressure":"Strongly disagree","income_worth":"Agree","training_readiness":"Disagree","satisfied_benefit":"Holiday and target bonuses;Paid leave;Free uniform;Travel or meal allowance;Maternity benefits","lunch_time":"Neutral","after_work_energy":"Sometimes inconvenient","family_support":"Strongly agree","motivation":"Work environment;Brand image;Gaining experience;Promotion prospects","daily_difficulties":"Remembering hundreds of products","wanted_change":"No comment, or satisfied;More flexible shifts","tenure":"Under 6 months"},{"gender":"Male","age":"Under 22","education":"High school or vocational","marital_status":"Married, no children","commute_time":"15 to 30 minutes","sales_experience":"Over 3 years","reason_join":"Professional workplace","job_expectation":"Agree","training_usefulness":"Matches the real job","support_in_shift":"Disagree","manager_presence":"Neutral","comfortable_feedback":"Strongly agree","kpi_level":"About right","kpi_pressure":"Agree","income_worth":"Neutral","training_readiness":"Strongly agree","satisfied_benefit":"Holiday and target bonuses;Company anniversary bonus;Travel or meal allowance","lunch_time":"Strongly disagree","after_work_energy":"Mostly fine","family_support":"Disagree","motivation":"Work environment;Brand image;Gaining experience;Friendly coworkers","daily_difficulties":"Difficult customers or complaints;Serving customers all shift without a pause;Remembering hundreds of products","wanted_change":"No comment, or satisfied;More reliable computers and equipment","tenure":"Under 6 months"},{"gender":"Female","age":"22 to 25","education":"High school or vocational","marital_status":"Has children","commute_time":"31 to 45 minutes","sales_experience":"None, first sales job","reason_join":"Likes the products and meeting customers;Professional workplace;Close to home;No degree needed","job_expectation":"Neutral","training_usefulness":"Rarely useful on the job","support_in_shift":"Disagree","manager_presence":"Strongly disagree","comfortable_feedback":"Strongly agree","kpi_level":"Too high, very hard to reach","kpi_pressure":"Strongly disagree","income_worth":"Neutral","training_readiness":"Strongly agree","satisfied_benefit":"Holiday and target bonuses;Company anniversary bonus;Maternity benefits","lunch_time":"Agree","after_work_energy":"Works very well","family_support":"Agree","motivation":"Work environment;Friendly coworkers","daily_difficulties":"Difficult customers or complaints;Regular product knowledge tests;Remembering hundreds of products","wanted_change":"No comment, or satisfied;More flexible shifts;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"Under 6 months"},{"gender":"Female","age":"26 to 30","education":"College diploma","marital_status":"Has children","commute_time":"15 to 30 minutes","sales_experience":"Yes, 1 to 3 years","reason_join":"Large, trusted brand;Professional workplace;No degree needed","job_expectation":"Disagree","training_usefulness":"Far from the real job","support_in_shift":"Strongly disagree","manager_presence":"Disagree","comfortable_feedback":"Strongly agree","kpi_level":"About right","kpi_pressure":"Strongly disagree","income_worth":"Neutral","training_readiness":"Agree","satisfied_benefit":"Health insurance;Free uniform","lunch_time":"Neutral","after_work_energy":"Hard to manage, affects my life a lot","family_support":"Strongly disagree","motivation":"Gaining experience","daily_difficulties":"Serving customers all shift without a pause","wanted_change":"No comment, or satisfied","tenure":"Over 3 years"},{"gender":"Male","age":"Under 22","education":"College diploma","marital_status":"Has children","commute_time":"15 to 30 minutes","sales_experience":"Over 3 years","reason_join":"Large, trusted brand;No degree needed","job_expectation":"Neutral","training_usefulness":"Rarely useful on the job","support_in_shift":"Strongly agree","manager_presence":"Disagree","comfortable_feedback":"Strongly agree","kpi_level":"Fairly easy","kpi_pressure":"Disagree","income_worth":"Strongly agree","training_readiness":"Neutral","satisfied_benefit":"Free uniform;Travel or meal allowance","lunch_time":"Strongly agree","after_work_energy":"Hard to manage, affects my life a lot","family_support":"Neutral","motivation":"Work environment;Brand image","daily_difficulties":"Reaching targets at month end;Serving customers all shift without a pause","wanted_change":"No comment, or satisfied;More reliable computers and equipment","tenure":"Over 3 years"},{"gender":"Male","age":"22 to 25","education":"College diploma","marital_status":"Has children","commute_time":"15 to 30 minutes","sales_experience":"Yes, 1 to 3 years","reason_join":"Good pay;Large, trusted brand","job_expectation":"Strongly agree","training_usefulness":"Far from the real job","support_in_shift":"Disagree","manager_presence":"Strongly agree","comfortable_feedback":"Disagree","kpi_level":"Too high, very hard to reach","kpi_pressure":"Neutral","income_worth":"Disagree","training_readiness":"Strongly agree","satisfied_benefit":"Holiday and target bonuses;Company anniversary bonus;Paid leave;Free uniform","lunch_time":"Strongly agree","after_work_energy":"Works very well","family_support":"Disagree","motivation":"Pay and bonuses;Work environment;Brand image","daily_difficulties":"Difficult customers or complaints;Regular product knowledge tests","wanted_change":"More flexible shifts;Clearer targets and bonus rules","tenure":"Over 3 years"},{"gender":"Male","age":"22 to 25","education":"College diploma","marital_status":"Single","commute_time":"Under 15 minutes","sales_experience":"Yes, 1 to 3 years","reason_join":"Large, trusted brand;Likes the products and meeting customers;Close to home","job_expectation":"Disagree","training_usefulness":"Far from the real job","support_in_shift":"Strongly disagree","manager_presence":"Agree","comfortable_feedback":"Strongly agree","kpi_level":"A bit high, but possible","kpi_pressure":"Disagree","income_worth":"Neutral","training_readiness":"Strongly agree","satisfied_benefit":"Holiday and target bonuses;Company anniversary bonus;Paid leave","lunch_time":"Strongly disagree","after_work_energy":"Hard to manage, affects my life a lot","family_support":"Disagree","motivation":"","daily_difficulties":"Reaching targets at month end;Serving customers all shift without a pause;Regular product knowledge tests;Remembering hundreds of products","wanted_change":"No comment, or satisfied;More flexible shifts;More reliable computers and equipment","tenure":"Under 6 months"},{"gender":"Male","age":"Over 30","education":"College diploma","marital_status":"Married, no children","commute_time":"Under 15 minutes","sales_experience":"Yes, under 1 year","reason_join":"Professional workplace","job_expectation":"Agree","training_usefulness":"Rarely useful on the job","support_in_shift":"Disagree","manager_presence":"Disagree","comfortable_feedback":"Strongly disagree","kpi_level":"A bit high, but possible","kpi_pressure":"Neutral","income_worth":"Neutral","training_readiness":"Neutral","satisfied_benefit":"Company anniversary bonus","lunch_time":"Disagree","after_work_energy":"Works very well","family_support":"Neutral","motivation":"Pay and bonuses;Work environment;Brand image","daily_difficulties":"Serving customers all shift without a pause;Regular product knowledge tests","wanted_change":"Clearer targets and bonus rules;More reliable computers and equipment","tenure":"Under 6 months"},{"gender":"Female","age":"Under 22","education":"University degree or higher","marital_status":"Married, no children","commute_time":"Over 60 minutes","sales_experience":"Yes, under 1 year","reason_join":"Professional workplace;Close to home;No degree needed","job_expectation":"Agree","training_usefulness":"Sometimes useful on the job","support_in_shift":"Disagree","manager_presence":"Disagree","comfortable_feedback":"Disagree","kpi_level":"Too high, very hard to reach","kpi_pressure":"Strongly disagree","income_worth":"Strongly disagree","training_readiness":"Disagree","satisfied_benefit":"Health insurance;Company anniversary bonus;Free uniform;Maternity benefits","lunch_time":"Strongly disagree","after_work_energy":"Works very well","family_support":"Strongly agree","motivation":"Pay and bonuses;Brand image;Gaining experience","daily_difficulties":"Reaching targets at month end;Regular product knowledge tests","wanted_change":"No comment, or satisfied;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"Over 3 years"},{"gender":"Female","age":"22 to 25","education":"College diploma","marital_status":"Has children","commute_time":"46 to 60 minutes","sales_experience":"None, first sales job","reason_join":"Good pay;Large, trusted brand;Likes the products and meeting customers","job_expectation":"Neutral","training_usefulness":"Rarely useful on the job","support_in_shift":"Strongly disagree","manager_presence":"Neutral","comfortable_feedback":"Disagree","kpi_level":"Fairly easy","kpi_pressure":"Disagree","income_worth":"Neutral","training_readiness":"Strongly disagree","satisfied_benefit":"Maternity benefits","lunch_time":"Strongly agree","after_work_energy":"Mostly fine","family_support":"Strongly disagree","motivation":"Work environment;Brand image","daily_difficulties":"Difficult customers or complaints;Serving customers all shift without a pause;Regular product knowledge tests;Remembering hundreds of products","wanted_change":"No comment, or satisfied;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"1 to 3 years"},{"gender":"Female","age":"Under 22","education":"High school or vocational","marital_status":"Has children","commute_time":"Under 15 minutes","sales_experience":"Yes, under 1 year","reason_join":"Large, trusted brand;Likes the products and meeting customers","job_expectation":"Neutral","training_usefulness":"Rarely useful on the job","support_in_shift":"Strongly disagree","manager_presence":"Agree","comfortable_feedback":"Neutral","kpi_level":"About right","kpi_pressure":"Agree","income_worth":"Disagree","training_readiness":"Strongly agree","satisfied_benefit":"Free uniform;Maternity benefits","lunch_time":"Agree","after_work_energy":"Hard to manage, affects my life a lot","family_support":"Strongly agree","motivation":"Gaining experience;Friendly coworkers","daily_difficulties":"Reaching targets at month end;Regular product knowledge tests","wanted_change":"Clearer targets and bonus rules","tenure":"Under 6 months"},{"gender":"Male","age":"Over 30","education":"College diploma","marital_status":"Married, no children","commute_time":"46 to 60 minutes","sales_experience":"Over 3 years","reason_join":"Likes the products and meeting customers;Professional workplace;No degree needed","job_expectation":"Strongly agree","training_usefulness":"Rarely useful on the job","support_in_shift":"Disagree","manager_presence":"Agree","comfortable_feedback":"Agree","kpi_level":"A bit high, but possible","kpi_pressure":"Neutral","income_worth":"Strongly agree","training_readiness":"Strongly disagree","satisfied_benefit":"Holiday and target bonuses;Company anniversary bonus;Free uniform","lunch_time":"Neutral","after_work_energy":"Sometimes inconvenient","family_support":"Strongly disagree","motivation":"Work environment;Friendly coworkers","daily_difficulties":"Remembering hundreds of products","wanted_change":"No comment, or satisfied;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"Over 3 years"},{"gender":"Female","age":"Over 30","education":"High school or vocational","marital_status":"Has children","commute_time":"31 to 45 minutes","sales_experience":"None, first sales job","reason_join":"Professional workplace","job_expectation":"Disagree","training_usefulness":"Far from the real job","support_in_shift":"Strongly agree","manager_presence":"Agree","comfortable_feedback":"Neutral","kpi_level":"A bit high, but possible","kpi_pressure":"Strongly agree","income_worth":"Agree","training_readiness":"Strongly disagree","satisfied_benefit":"Free uniform;Travel or meal allowance;Maternity benefits","lunch_time":"Neutral","after_work_energy":"Sometimes inconvenient","family_support":"Disagree","motivation":"Gaining experience;Friendly coworkers","daily_difficulties":"Remembering hundreds of products","wanted_change":"No comment, or satisfied;More flexible shifts;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"1 to 3 years"},{"gender":"Male","age":"Under 22","education":"College diploma","marital_status":"Single","commute_time":"46 to 60 minutes","sales_experience":"Over 3 years","reason_join":"Professional workplace","job_expectation":"Disagree","training_usefulness":"Rarely useful on the job","support_in_shift":"Strongly disagree","manager_presence":"Agree","comfortable_feedback":"Neutral","kpi_level":"Too high, very hard to reach","kpi_pressure":"Disagree","income_worth":"Strongly disagree","training_readiness":"Agree","satisfied_benefit":"Company anniversary bonus;Free uniform","lunch_time":"Neutral","after_work_energy":"Mostly fine","family_support":"Disagree","motivation":"Friendly coworkers","daily_difficulties":"Serving customers all shift without a pause;Regular product knowledge tests","wanted_change":"No comment, or satisfied;More flexible shifts;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"Under 6 months"},{"gender":"Female","age":"26 to 30","education":"College diploma","marital_status":"Married, no children","commute_time":"Under 15 minutes","sales_experience":"Over 3 years","reason_join":"Good pay;Professional workplace;Close to home;No degree needed","job_expectation":"Neutral","training_usefulness":"Far from the real job","support_in_shift":"Strongly agree","manager_presence":"Strongly disagree","comfortable_feedback":"Strongly agree","kpi_level":"Fairly easy","kpi_pressure":"Strongly disagree","income_worth":"Disagree","training_readiness":"Disagree","satisfied_benefit":"","lunch_time":"Disagree","after_work_energy":"Works very well","family_support":"Disagree","motivation":"","daily_difficulties":"Difficult customers or complaints;Serving customers all shift without a pause;Regular product knowledge tests","wanted_change":"No comment, or satisfied;More flexible shifts","tenure":"Under 6 months"},{"gender":"Female","age":"22 to 25","education":"High school or vocational","marital_status":"Single","commute_time":"15 to 30 minutes","sales_experience":"None, first sales job","reason_join":"Likes the products and meeting customers;Professional workplace;No degree needed","job_expectation":"Agree","training_usefulness":"Far from the real job","support_in_shift":"Neutral","manager_presence":"Strongly agree","comfortable_feedback":"Strongly agree","kpi_level":"Too high, very hard to reach","kpi_pressure":"Strongly disagree","income_worth":"Strongly agree","training_readiness":"Strongly disagree","satisfied_benefit":"Holiday and target bonuses;Health insurance;Paid leave","lunch_time":"Strongly agree","after_work_energy":"Mostly fine","family_support":"Disagree","motivation":"Pay and bonuses","daily_difficulties":"Difficult customers or complaints;Serving customers all shift without a pause;Remembering hundreds of products","wanted_change":"Clearer targets and bonus rules;More reliable computers and equipment","tenure":"6 months to 1 year"},{"gender":"Male","age":"26 to 30","education":"University degree or higher","marital_status":"Single","commute_time":"Over 60 minutes","sales_experience":"None, first sales job","reason_join":"Professional workplace;No degree needed","job_expectation":"Disagree","training_usefulness":"Sometimes useful on the job","support_in_shift":"Strongly disagree","manager_presence":"Agree","comfortable_feedback":"Strongly disagree","kpi_level":"About right","kpi_pressure":"Strongly disagree","income_worth":"Disagree","training_readiness":"Strongly disagree","satisfied_benefit":"","lunch_time":"Agree","after_work_energy":"Hard to manage, affects my life a lot","family_support":"Strongly agree","motivation":"Pay and bonuses;Brand image;Friendly coworkers","daily_difficulties":"Serving customers all shift without a pause;Remembering hundreds of products","wanted_change":"No comment, or satisfied;More reliable computers and equipment","tenure":"6 months to 1 year"},{"gender":"Male","age":"Over 30","education":"High school or vocational","marital_status":"Single","commute_time":"Under 15 minutes","sales_experience":"Over 3 years","reason_join":"Professional workplace","job_expectation":"Disagree","training_usefulness":"Rarely useful on the job","support_in_shift":"Neutral","manager_presence":"Disagree","comfortable_feedback":"Neutral","kpi_level":"A bit high, but possible","kpi_pressure":"Agree","income_worth":"Agree","training_readiness":"Agree","satisfied_benefit":"Holiday and target bonuses;Company anniversary bonus;Free uniform","lunch_time":"Strongly agree","after_work_energy":"Hard to manage, affects my life a lot","family_support":"Strongly agree","motivation":"Work environment;Gaining experience","daily_difficulties":"Remembering hundreds of products","wanted_change":"No comment, or satisfied;Clearer targets and bonus rules","tenure":"Under 6 months"},{"gender":"Male","age":"Over 30","education":"University degree or higher","marital_status":"Married, no children","commute_time":"Under 15 minutes","sales_experience":"Yes, 1 to 3 years","reason_join":"Good pay","job_expectation":"Disagree","training_usefulness":"Rarely useful on the job","support_in_shift":"Agree","manager_presence":"Neutral","comfortable_feedback":"Strongly agree","kpi_level":"Too high, very hard to reach","kpi_pressure":"Strongly disagree","income_worth":"Disagree","training_readiness":"Agree","satisfied_benefit":"","lunch_time":"Strongly disagree","after_work_energy":"Works very well","family_support":"Strongly disagree","motivation":"Work environment;Promotion prospects","daily_difficulties":"Reaching targets at month end","wanted_change":"No comment, or satisfied;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"6 months to 1 year"},{"gender":"Male","age":"26 to 30","education":"College diploma","marital_status":"Has children","commute_time":"46 to 60 minutes","sales_experience":"Over 3 years","reason_join":"Good pay","job_expectation":"Strongly disagree","training_usefulness":"Far from the real job","support_in_shift":"Agree","manager_presence":"Strongly agree","comfortable_feedback":"Neutral","kpi_level":"A bit high, but possible","kpi_pressure":"Strongly disagree","income_worth":"Strongly agree","training_readiness":"Strongly disagree","satisfied_benefit":"Free uniform;Maternity benefits","lunch_time":"Neutral","after_work_energy":"Works very well","family_support":"Agree","motivation":"Work environment;Gaining experience","daily_difficulties":"Difficult customers or complaints;Regular product knowledge tests;Remembering hundreds of products","wanted_change":"More flexible shifts;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"Over 3 years"},{"gender":"Male","age":"22 to 25","education":"College diploma","marital_status":"Single","commute_time":"Over 60 minutes","sales_experience":"Yes, 1 to 3 years","reason_join":"Large, trusted brand;Professional workplace;No degree needed","job_expectation":"Disagree","training_usefulness":"Sometimes useful on the job","support_in_shift":"Neutral","manager_presence":"Strongly agree","comfortable_feedback":"Disagree","kpi_level":"Fairly easy","kpi_pressure":"Strongly disagree","income_worth":"Strongly disagree","training_readiness":"Neutral","satisfied_benefit":"Company anniversary bonus","lunch_time":"Disagree","after_work_energy":"Sometimes inconvenient","family_support":"Disagree","motivation":"Gaining experience;Friendly coworkers","daily_difficulties":"Remembering hundreds of products","wanted_change":"No comment, or satisfied;More flexible shifts;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"1 to 3 years"},{"gender":"Male","age":"22 to 25","education":"College diploma","marital_status":"Married, no children","commute_time":"Over 60 minutes","sales_experience":"Over 3 years","reason_join":"Large, trusted brand;Close to home","job_expectation":"Agree","training_usefulness":"Rarely useful on the job","support_in_shift":"Strongly disagree","manager_presence":"Strongly agree","comfortable_feedback":"Agree","kpi_level":"Too high, very hard to reach","kpi_pressure":"Neutral","income_worth":"Disagree","training_readiness":"Neutral","satisfied_benefit":"Health insurance;Company anniversary bonus","lunch_time":"Strongly agree","after_work_energy":"Sometimes inconvenient","family_support":"Agree","motivation":"Work environment;Brand image;Promotion prospects;Friendly coworkers","daily_difficulties":"Reaching targets at month end;Serving customers all shift without a pause","wanted_change":"No comment, or satisfied;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"1 to 3 years"},{"gender":"Female","age":"Under 22","education":"College diploma","marital_status":"Single","commute_time":"46 to 60 minutes","sales_experience":"Over 3 years","reason_join":"Good pay;No degree needed","job_expectation":"Disagree","training_usefulness":"Matches the real job","support_in_shift":"Neutral","manager_presence":"Disagree","comfortable_feedback":"Agree","kpi_level":"A bit high, but possible","kpi_pressure":"Disagree","income_worth":"Neutral","training_readiness":"Strongly disagree","satisfied_benefit":"Holiday and target bonuses;Paid leave","lunch_time":"Disagree","after_work_energy":"Hard to manage, affects my life a lot","family_support":"Strongly disagree","motivation":"Work environment;Brand image;Gaining experience;Friendly coworkers","daily_difficulties":"Difficult customers or complaints;Serving customers all shift without a pause;Regular product knowledge tests","wanted_change":"No comment, or satisfied;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"Over 3 years"},{"gender":"Male","age":"Under 22","education":"University degree or higher","marital_status":"Has children","commute_time":"Over 60 minutes","sales_experience":"Yes, 1 to 3 years","reason_join":"Professional workplace;No degree needed","job_expectation":"Disagree","training_usefulness":"Rarely useful on the job","support_in_shift":"Disagree","manager_presence":"Neutral","comfortable_feedback":"Disagree","kpi_level":"Too high, very hard to reach","kpi_pressure":"Neutral","income_worth":"Strongly disagree","training_readiness":"Disagree","satisfied_benefit":"Holiday and target bonuses;Company anniversary bonus;Paid leave;Travel or meal allowance","lunch_time":"Neutral","after_work_energy":"Works very well","family_support":"Neutral","motivation":"Brand image;Gaining experience;Promotion prospects;Friendly coworkers","daily_difficulties":"Regular product knowledge tests","wanted_change":"Clearer targets and bonus rules","tenure":"Over 3 years"},{"gender":"Female","age":"26 to 30","education":"University degree or higher","marital_status":"Has children","commute_time":"Under 15 minutes","sales_experience":"None, first sales job","reason_join":"Good pay;Professional workplace","job_expectation":"Strongly agree","training_usefulness":"Far from the real job","support_in_shift":"Strongly disagree","manager_presence":"Neutral","comfortable_feedback":"Disagree","kpi_level":"Too high, very hard to reach","kpi_pressure":"Strongly disagree","income_worth":"Neutral","training_readiness":"Strongly disagree","satisfied_benefit":"Company anniversary bonus;Maternity benefits","lunch_time":"Agree","after_work_energy":"Works very well","family_support":"Strongly disagree","motivation":"Work environment;Brand image;Gaining experience;Promotion prospects","daily_difficulties":"Remembering hundreds of products","wanted_change":"More reliable computers and equipment","tenure":"1 to 3 years"},{"gender":"Male","age":"22 to 25","education":"High school or vocational","marital_status":"Single","commute_time":"46 to 60 minutes","sales_experience":"Over 3 years","reason_join":"Large, trusted brand;Professional workplace;Close to home;No degree needed","job_expectation":"Strongly agree","training_usefulness":"Far from the real job","support_in_shift":"Agree","manager_presence":"Neutral","comfortable_feedback":"Strongly agree","kpi_level":"A bit high, but possible","kpi_pressure":"Strongly disagree","income_worth":"Disagree","training_readiness":"Strongly disagree","satisfied_benefit":"Holiday and target bonuses;Health insurance;Paid leave;Maternity benefits","lunch_time":"Neutral","after_work_energy":"Works very well","family_support":"Agree","motivation":"Pay and bonuses;Promotion prospects","daily_difficulties":"Serving customers all shift without a pause;Remembering hundreds of products","wanted_change":"No comment, or satisfied;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"Over 3 years"},{"gender":"Female","age":"26 to 30","education":"College diploma","marital_status":"Married, no children","commute_time":"46 to 60 minutes","sales_experience":"None, first sales job","reason_join":"","job_expectation":"Disagree","training_usefulness":"Far from the real job","support_in_shift":"Agree","manager_presence":"Neutral","comfortable_feedback":"Neutral","kpi_level":"About right","kpi_pressure":"Strongly agree","income_worth":"Disagree","training_readiness":"Disagree","satisfied_benefit":"Paid leave","lunch_time":"Disagree","after_work_energy":"Works very well","family_support":"Disagree","motivation":"Brand image;Promotion prospects","daily_difficulties":"Reaching targets at month end;Regular product knowledge tests;Remembering hundreds of products","wanted_change":"Clearer targets and bonus rules;More reliable computers and equipment","tenure":"Over 3 years"},{"gender":"Female","age":"22 to 25","education":"High school or vocational","marital_status":"Single","commute_time":"46 to 60 minutes","sales_experience":"Yes, 1 to 3 years","reason_join":"Large, trusted brand;Likes the products and meeting customers;Professional workplace","job_expectation":"Disagree","training_usefulness":"Far from the real job","support_in_shift":"Neutral","manager_presence":"Disagree","comfortable_feedback":"Strongly agree","kpi_level":"Too high, very hard to reach","kpi_pressure":"Disagree","income_worth":"Agree","training_readiness":"Disagree","satisfied_benefit":"Health insurance;Free uniform;Maternity benefits","lunch_time":"Strongly agree","after_work_energy":"Hard to manage, affects my life a lot","family_support":"Disagree","motivation":"Brand image;Gaining experience;Friendly coworkers","daily_difficulties":"Reaching targets at month end;Serving customers all shift without a pause","wanted_change":"Clearer targets and bonus rules","tenure":"6 months to 1 year"},{"gender":"Male","age":"Under 22","education":"University degree or higher","marital_status":"Single","commute_time":"Under 15 minutes","sales_experience":"Yes, under 1 year","reason_join":"Close to home","job_expectation":"Strongly agree","training_usefulness":"Matches the real job","support_in_shift":"Strongly disagree","manager_presence":"Disagree","comfortable_feedback":"Strongly disagree","kpi_level":"About right","kpi_pressure":"Strongly agree","income_worth":"Neutral","training_readiness":"Disagree","satisfied_benefit":"Company anniversary bonus;Paid leave;Free uniform;Travel or meal allowance;Maternity benefits","lunch_time":"Strongly disagree","after_work_energy":"Works very well","family_support":"Neutral","motivation":"Gaining experience;Friendly coworkers","daily_difficulties":"Serving customers all shift without a pause;Regular product knowledge tests","wanted_change":"No comment, or satisfied;More flexible shifts;More reliable computers and equipment","tenure":"Over 3 years"},{"gender":"Female","age":"Under 22","education":"University degree or higher","marital_status":"Married, no children","commute_time":"46 to 60 minutes","sales_experience":"None, first sales job","reason_join":"Professional workplace","job_expectation":"Disagree","training_usefulness":"Rarely useful on the job","support_in_shift":"Strongly agree","manager_presence":"Neutral","comfortable_feedback":"Strongly disagree","kpi_level":"Fairly easy","kpi_pressure":"Neutral","income_worth":"Neutral","training_readiness":"Disagree","satisfied_benefit":"Holiday and target bonuses;Company anniversary bonus;Free uniform;Maternity benefits","lunch_time":"Strongly agree","after_work_energy":"Sometimes inconvenient","family_support":"Neutral","motivation":"Work environment;Gaining experience","daily_difficulties":"Serving customers all shift without a pause;Regular product knowledge tests","wanted_change":"No comment, or satisfied","tenure":"1 to 3 years"},{"gender":"Male","age":"Over 30","education":"College diploma","marital_status":"Married, no children","commute_time":"46 to 60 minutes","sales_experience":"Yes, under 1 year","reason_join":"Professional workplace;Close to home;No degree needed","job_expectation":"Strongly agree","training_usefulness":"Far from the real job","support_in_shift":"Strongly agree","manager_presence":"Agree","comfortable_feedback":"Strongly disagree","kpi_level":"About right","kpi_pressure":"Strongly disagree","income_worth":"Agree","training_readiness":"Disagree","satisfied_benefit":"Paid leave;Free uniform","lunch_time":"Strongly disagree","after_work_energy":"Mostly fine","family_support":"Strongly agree","motivation":"Pay and bonuses;Work environment;Gaining experience","daily_difficulties":"Serving customers all shift without a pause;Remembering hundreds of products","wanted_change":"No comment, or satisfied;More flexible shifts;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"Over 3 years"},{"gender":"Male","age":"Over 30","education":"College diploma","marital_status":"Single","commute_time":"46 to 60 minutes","sales_experience":"Over 3 years","reason_join":"Large, trusted brand;Professional workplace;Close to home;No degree needed","job_expectation":"Agree","training_usefulness":"Rarely useful on the job","support_in_shift":"Neutral","manager_presence":"Agree","comfortable_feedback":"Neutral","kpi_level":"About right","kpi_pressure":"Strongly agree","income_worth":"Disagree","training_readiness":"Agree","satisfied_benefit":"Travel or meal allowance","lunch_time":"Neutral","after_work_energy":"Works very well","family_support":"Neutral","motivation":"Brand image;Promotion prospects","daily_difficulties":"Difficult customers or complaints;Regular product knowledge tests","wanted_change":"No comment, or satisfied;More flexible shifts;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"Over 3 years"},{"gender":"Female","age":"Over 30","education":"High school or vocational","marital_status":"Single","commute_time":"31 to 45 minutes","sales_experience":"Yes, 1 to 3 years","reason_join":"Good pay;Close to home","job_expectation":"Disagree","training_usefulness":"Matches the real job","support_in_shift":"Strongly agree","manager_presence":"Agree","comfortable_feedback":"Strongly disagree","kpi_level":"Too high, very hard to reach","kpi_pressure":"Strongly disagree","income_worth":"Neutral","training_readiness":"Disagree","satisfied_benefit":"Company anniversary bonus;Paid leave","lunch_time":"Strongly disagree","after_work_energy":"Sometimes inconvenient","family_support":"Strongly agree","motivation":"Work environment;Brand image;Gaining experience;Promotion prospects;Friendly coworkers","daily_difficulties":"Regular product knowledge tests;Remembering hundreds of products","wanted_change":"No comment, or satisfied;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"1 to 3 years"},{"gender":"Male","age":"26 to 30","education":"University degree or higher","marital_status":"Single","commute_time":"46 to 60 minutes","sales_experience":"Yes, under 1 year","reason_join":"Large, trusted brand;Likes the products and meeting customers;Close to home","job_expectation":"Strongly agree","training_usefulness":"Rarely useful on the job","support_in_shift":"Strongly disagree","manager_presence":"Neutral","comfortable_feedback":"Strongly agree","kpi_level":"Too high, very hard to reach","kpi_pressure":"Agree","income_worth":"Agree","training_readiness":"Disagree","satisfied_benefit":"Maternity benefits","lunch_time":"Neutral","after_work_energy":"Sometimes inconvenient","family_support":"Agree","motivation":"Work environment;Gaining experience;Promotion prospects;Friendly coworkers","daily_difficulties":"","wanted_change":"No comment, or satisfied;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"Under 6 months"},{"gender":"Female","age":"22 to 25","education":"University degree or higher","marital_status":"Has children","commute_time":"Over 60 minutes","sales_experience":"Yes, under 1 year","reason_join":"Likes the products and meeting customers;No degree needed","job_expectation":"Agree","training_usefulness":"Rarely useful on the job","support_in_shift":"Neutral","manager_presence":"Agree","comfortable_feedback":"Strongly agree","kpi_level":"About right","kpi_pressure":"Strongly disagree","income_worth":"Neutral","training_readiness":"Strongly disagree","satisfied_benefit":"Paid leave;Free uniform","lunch_time":"Strongly disagree","after_work_energy":"Mostly fine","family_support":"Neutral","motivation":"Gaining experience;Promotion prospects","daily_difficulties":"","wanted_change":"More flexible shifts;More reliable computers and equipment","tenure":"Over 3 years"},{"gender":"Male","age":"Under 22","education":"University degree or higher","marital_status":"Married, no children","commute_time":"15 to 30 minutes","sales_experience":"Over 3 years","reason_join":"Professional workplace;Close to home;No degree needed","job_expectation":"Strongly agree","training_usefulness":"Rarely useful on the job","support_in_shift":"Disagree","manager_presence":"Strongly agree","comfortable_feedback":"Neutral","kpi_level":"About right","kpi_pressure":"Strongly disagree","income_worth":"Agree","training_readiness":"Strongly disagree","satisfied_benefit":"Company anniversary bonus;Free uniform;Travel or meal allowance;Maternity benefits","lunch_time":"Disagree","after_work_energy":"Hard to manage, affects my life a lot","family_support":"Agree","motivation":"Pay and bonuses;Work environment;Gaining experience","daily_difficulties":"Serving customers all shift without a pause;Regular product knowledge tests;Remembering hundreds of products","wanted_change":"No comment, or satisfied;More flexible shifts;Clearer targets and bonus rules","tenure":"Over 3 years"},{"gender":"Female","age":"26 to 30","education":"University degree or higher","marital_status":"Married, no children","commute_time":"Under 15 minutes","sales_experience":"Yes, 1 to 3 years","reason_join":"Large, trusted brand;Likes the products and meeting customers;No degree needed","job_expectation":"Strongly agree","training_usefulness":"Matches the real job","support_in_shift":"Strongly disagree","manager_presence":"Strongly disagree","comfortable_feedback":"Disagree","kpi_level":"Fairly easy","kpi_pressure":"Strongly disagree","income_worth":"Neutral","training_readiness":"Disagree","satisfied_benefit":"Health insurance","lunch_time":"Strongly disagree","after_work_energy":"Hard to manage, affects my life a lot","family_support":"Neutral","motivation":"Brand image;Friendly coworkers","daily_difficulties":"Regular product knowledge tests","wanted_change":"No comment, or satisfied;More flexible shifts;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"Under 6 months"},{"gender":"Female","age":"26 to 30","education":"University degree or higher","marital_status":"Married, no children","commute_time":"15 to 30 minutes","sales_experience":"Yes, 1 to 3 years","reason_join":"","job_expectation":"Neutral","training_usefulness":"Far from the real job","support_in_shift":"Neutral","manager_presence":"Neutral","comfortable_feedback":"Disagree","kpi_level":"Fairly easy","kpi_pressure":"Strongly agree","income_worth":"Agree","training_readiness":"Agree","satisfied_benefit":"Travel or meal allowance","lunch_time":"Agree","after_work_energy":"Works very well","family_support":"Agree","motivation":"Work environment","daily_difficulties":"","wanted_change":"Clearer targets and bonus rules","tenure":"Over 3 years"},{"gender":"Male","age":"26 to 30","education":"College diploma","marital_status":"Married, no children","commute_time":"31 to 45 minutes","sales_experience":"Yes, 1 to 3 years","reason_join":"","job_expectation":"Disagree","training_usefulness":"Matches the real job","support_in_shift":"Agree","manager_presence":"Disagree","comfortable_feedback":"Neutral","kpi_level":"About right","kpi_pressure":"Disagree","income_worth":"Strongly disagree","training_readiness":"Strongly agree","satisfied_benefit":"Health insurance;Free uniform","lunch_time":"Neutral","after_work_energy":"Works very well","family_support":"Neutral","motivation":"Work environment;Brand image","daily_difficulties":"Reaching targets at month end;Serving customers all shift without a pause;Regular product knowledge tests;Remembering hundreds of products","wanted_change":"No comment, or satisfied;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"Over 3 years"},{"gender":"Male","age":"26 to 30","education":"College diploma","marital_status":"Has children","commute_time":"46 to 60 minutes","sales_experience":"Yes, 1 to 3 years","reason_join":"Professional workplace;No degree needed","job_expectation":"Disagree","training_usefulness":"Rarely useful on the job","support_in_shift":"Neutral","manager_presence":"Strongly agree","comfortable_feedback":"Agree","kpi_level":"Too high, very hard to reach","kpi_pressure":"Strongly agree","income_worth":"Strongly disagree","training_readiness":"Neutral","satisfied_benefit":"Health insurance;Maternity benefits","lunch_time":"Disagree","after_work_energy":"Works very well","family_support":"Strongly disagree","motivation":"Brand image;Gaining experience","daily_difficulties":"Reaching targets at month end;Remembering hundreds of products","wanted_change":"No comment, or satisfied;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"Over 3 years"},{"gender":"Female","age":"Under 22","education":"College diploma","marital_status":"Married, no children","commute_time":"Under 15 minutes","sales_experience":"Over 3 years","reason_join":"Large, trusted brand;Professional workplace","job_expectation":"Strongly disagree","training_usefulness":"Rarely useful on the job","support_in_shift":"Strongly disagree","manager_presence":"Strongly agree","comfortable_feedback":"Disagree","kpi_level":"Fairly easy","kpi_pressure":"Strongly disagree","income_worth":"Strongly disagree","training_readiness":"Neutral","satisfied_benefit":"Travel or meal allowance;Maternity benefits","lunch_time":"Strongly disagree","after_work_energy":"Mostly fine","family_support":"Disagree","motivation":"Brand image;Gaining experience","daily_difficulties":"Regular product knowledge tests","wanted_change":"No comment, or satisfied;More flexible shifts;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"Under 6 months"},{"gender":"Female","age":"26 to 30","education":"College diploma","marital_status":"Married, no children","commute_time":"31 to 45 minutes","sales_experience":"Over 3 years","reason_join":"Good pay;Professional workplace","job_expectation":"Strongly agree","training_usefulness":"Far from the real job","support_in_shift":"Neutral","manager_presence":"Strongly agree","comfortable_feedback":"Neutral","kpi_level":"Too high, very hard to reach","kpi_pressure":"Strongly disagree","income_worth":"Strongly agree","training_readiness":"Strongly agree","satisfied_benefit":"Holiday and target bonuses;Free uniform;Maternity benefits","lunch_time":"Strongly agree","after_work_energy":"Hard to manage, affects my life a lot","family_support":"Neutral","motivation":"Pay and bonuses;Work environment;Gaining experience","daily_difficulties":"Difficult customers or complaints;Reaching targets at month end;Remembering hundreds of products","wanted_change":"Clearer targets and bonus rules","tenure":"Over 3 years"},{"gender":"Male","age":"26 to 30","education":"High school or vocational","marital_status":"Single","commute_time":"Under 15 minutes","sales_experience":"Over 3 years","reason_join":"Large, trusted brand;Professional workplace;Close to home","job_expectation":"Disagree","training_usefulness":"Rarely useful on the job","support_in_shift":"Agree","manager_presence":"Agree","comfortable_feedback":"Strongly agree","kpi_level":"Too high, very hard to reach","kpi_pressure":"Strongly disagree","income_worth":"Neutral","training_readiness":"Strongly disagree","satisfied_benefit":"Company anniversary bonus;Free uniform","lunch_time":"Strongly disagree","after_work_energy":"Works very well","family_support":"Strongly disagree","motivation":"Pay and bonuses;Work environment;Brand image","daily_difficulties":"Serving customers all shift without a pause;Regular product knowledge tests;Remembering hundreds of products","wanted_change":"More flexible shifts;Clearer targets and bonus rules","tenure":"Under 6 months"},{"gender":"Female","age":"26 to 30","education":"College diploma","marital_status":"Married, no children","commute_time":"15 to 30 minutes","sales_experience":"Over 3 years","reason_join":"Professional workplace;No degree needed","job_expectation":"Agree","training_usefulness":"Rarely useful on the job","support_in_shift":"Neutral","manager_presence":"Agree","comfortable_feedback":"Neutral","kpi_level":"Fairly easy","kpi_pressure":"Agree","income_worth":"Agree","training_readiness":"Agree","satisfied_benefit":"Health insurance;Free uniform;Maternity benefits","lunch_time":"Agree","after_work_energy":"Mostly fine","family_support":"Agree","motivation":"Promotion prospects","daily_difficulties":"","wanted_change":"More flexible shifts;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"1 to 3 years"},{"gender":"Male","age":"26 to 30","education":"High school or vocational","marital_status":"Single","commute_time":"15 to 30 minutes","sales_experience":"Over 3 years","reason_join":"Good pay;Professional workplace","job_expectation":"Neutral","training_usefulness":"Rarely useful on the job","support_in_shift":"Neutral","manager_presence":"Disagree","comfortable_feedback":"Strongly disagree","kpi_level":"A bit high, but possible","kpi_pressure":"Strongly disagree","income_worth":"Disagree","training_readiness":"Agree","satisfied_benefit":"Holiday and target bonuses;Health insurance;Free uniform;Travel or meal allowance","lunch_time":"Disagree","after_work_energy":"Works very well","family_support":"Strongly agree","motivation":"Work environment;Brand image","daily_difficulties":"Reaching targets at month end;Regular product knowledge tests;Remembering hundreds of products","wanted_change":"More flexible shifts","tenure":"Under 6 months"},{"gender":"Female","age":"Over 30","education":"High school or vocational","marital_status":"Has children","commute_time":"31 to 45 minutes","sales_experience":"Over 3 years","reason_join":"Large, trusted brand","job_expectation":"Neutral","training_usefulness":"Rarely useful on the job","support_in_shift":"Disagree","manager_presence":"Agree","comfortable_feedback":"Strongly disagree","kpi_level":"Too high, very hard to reach","kpi_pressure":"Strongly disagree","income_worth":"Strongly disagree","training_readiness":"Neutral","satisfied_benefit":"Holiday and target bonuses","lunch_time":"Disagree","after_work_energy":"Hard to manage, affects my life a lot","family_support":"Strongly agree","motivation":"Brand image","daily_difficulties":"Difficult customers or complaints;Serving customers all shift without a pause;Remembering hundreds of products","wanted_change":"No comment, or satisfied;More flexible shifts;Clearer targets and bonus rules","tenure":"Over 3 years"},{"gender":"Female","age":"Over 30","education":"College diploma","marital_status":"Has children","commute_time":"31 to 45 minutes","sales_experience":"None, first sales job","reason_join":"Good pay;Large, trusted brand;Professional workplace","job_expectation":"Neutral","training_usefulness":"Rarely useful on the job","support_in_shift":"Neutral","manager_presence":"Agree","comfortable_feedback":"Strongly disagree","kpi_level":"A bit high, but possible","kpi_pressure":"Disagree","income_worth":"Disagree","training_readiness":"Disagree","satisfied_benefit":"Health insurance","lunch_time":"Agree","after_work_energy":"Hard to manage, affects my life a lot","family_support":"Strongly agree","motivation":"Work environment","daily_difficulties":"Regular product knowledge tests","wanted_change":"No comment, or satisfied;More reliable computers and equipment","tenure":"Over 3 years"},{"gender":"Female","age":"26 to 30","education":"College diploma","marital_status":"Has children","commute_time":"15 to 30 minutes","sales_experience":"Over 3 years","reason_join":"Large, trusted brand;Likes the products and meeting customers","job_expectation":"Strongly agree","training_usefulness":"Matches the real job","support_in_shift":"Strongly disagree","manager_presence":"Strongly agree","comfortable_feedback":"Disagree","kpi_level":"About right","kpi_pressure":"Agree","income_worth":"Agree","training_readiness":"Agree","satisfied_benefit":"","lunch_time":"Strongly agree","after_work_energy":"Mostly fine","family_support":"Neutral","motivation":"Pay and bonuses;Work environment;Brand image;Promotion prospects","daily_difficulties":"Reaching targets at month end;Serving customers all shift without a pause","wanted_change":"No comment, or satisfied;More flexible shifts","tenure":"Under 6 months"},{"gender":"Female","age":"22 to 25","education":"College diploma","marital_status":"Married, no children","commute_time":"31 to 45 minutes","sales_experience":"Yes, 1 to 3 years","reason_join":"Large, trusted brand;Likes the products and meeting customers;Professional workplace","job_expectation":"Agree","training_usefulness":"Rarely useful on the job","support_in_shift":"Strongly agree","manager_presence":"Strongly disagree","comfortable_feedback":"Disagree","kpi_level":"Fairly easy","kpi_pressure":"Disagree","income_worth":"Disagree","training_readiness":"Disagree","satisfied_benefit":"Health insurance","lunch_time":"Agree","after_work_energy":"Mostly fine","family_support":"Agree","motivation":"Pay and bonuses;Promotion prospects;Friendly coworkers","daily_difficulties":"Serving customers all shift without a pause","wanted_change":"No comment, or satisfied;More flexible shifts;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"Under 6 months"},{"gender":"Male","age":"26 to 30","education":"College diploma","marital_status":"Single","commute_time":"Under 15 minutes","sales_experience":"Yes, 1 to 3 years","reason_join":"Professional workplace","job_expectation":"Agree","training_usefulness":"Sometimes useful on the job","support_in_shift":"Agree","manager_presence":"Disagree","comfortable_feedback":"Disagree","kpi_level":"Too high, very hard to reach","kpi_pressure":"Neutral","income_worth":"Strongly disagree","training_readiness":"Strongly agree","satisfied_benefit":"Health insurance;Maternity benefits","lunch_time":"Disagree","after_work_energy":"Mostly fine","family_support":"Strongly disagree","motivation":"Work environment;Brand image","daily_difficulties":"Serving customers all shift without a pause","wanted_change":"No comment, or satisfied;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"Under 6 months"},{"gender":"Male","age":"26 to 30","education":"High school or vocational","marital_status":"Single","commute_time":"Under 15 minutes","sales_experience":"None, first sales job","reason_join":"Good pay;Likes the products and meeting customers;Professional workplace;Close to home;No degree needed","job_expectation":"Neutral","training_usefulness":"Matches the real job","support_in_shift":"Disagree","manager_presence":"Strongly agree","comfortable_feedback":"Strongly disagree","kpi_level":"Too high, very hard to reach","kpi_pressure":"Disagree","income_worth":"Neutral","training_readiness":"Disagree","satisfied_benefit":"Holiday and target bonuses;Travel or meal allowance","lunch_time":"Disagree","after_work_energy":"Hard to manage, affects my life a lot","family_support":"Strongly disagree","motivation":"Pay and bonuses;Gaining experience","daily_difficulties":"Regular product knowledge tests","wanted_change":"No comment, or satisfied;More reliable computers and equipment","tenure":"Under 6 months"},{"gender":"Female","age":"Over 30","education":"High school or vocational","marital_status":"Married, no children","commute_time":"46 to 60 minutes","sales_experience":"Yes, under 1 year","reason_join":"Professional workplace","job_expectation":"Disagree","training_usefulness":"Rarely useful on the job","support_in_shift":"Strongly agree","manager_presence":"Strongly agree","comfortable_feedback":"Disagree","kpi_level":"A bit high, but possible","kpi_pressure":"Strongly agree","income_worth":"Disagree","training_readiness":"Disagree","satisfied_benefit":"Paid leave","lunch_time":"Agree","after_work_energy":"Sometimes inconvenient","family_support":"Disagree","motivation":"Brand image;Gaining experience","daily_difficulties":"","wanted_change":"Clearer targets and bonus rules;More reliable computers and equipment","tenure":"Over 3 years"},{"gender":"Female","age":"26 to 30","education":"College diploma","marital_status":"Married, no children","commute_time":"Under 15 minutes","sales_experience":"Over 3 years","reason_join":"Professional workplace;Close to home;No degree needed","job_expectation":"Disagree","training_usefulness":"Rarely useful on the job","support_in_shift":"Agree","manager_presence":"Strongly agree","comfortable_feedback":"Strongly agree","kpi_level":"Fairly easy","kpi_pressure":"Strongly disagree","income_worth":"Agree","training_readiness":"Disagree","satisfied_benefit":"Holiday and target bonuses;Travel or meal allowance","lunch_time":"Agree","after_work_energy":"Mostly fine","family_support":"Agree","motivation":"Gaining experience;Friendly coworkers","daily_difficulties":"Difficult customers or complaints;Regular product knowledge tests","wanted_change":"No comment, or satisfied;More flexible shifts;Clearer targets and bonus rules","tenure":"Under 6 months"},{"gender":"Female","age":"22 to 25","education":"College diploma","marital_status":"Married, no children","commute_time":"Under 15 minutes","sales_experience":"Yes, 1 to 3 years","reason_join":"Good pay;Large, trusted brand","job_expectation":"Disagree","training_usefulness":"Rarely useful on the job","support_in_shift":"Neutral","manager_presence":"Strongly disagree","comfortable_feedback":"Strongly agree","kpi_level":"About right","kpi_pressure":"Strongly disagree","income_worth":"Disagree","training_readiness":"Strongly disagree","satisfied_benefit":"Holiday and target bonuses;Free uniform;Maternity benefits","lunch_time":"Agree","after_work_energy":"Works very well","family_support":"Strongly agree","motivation":"Pay and bonuses;Work environment;Brand image","daily_difficulties":"Difficult customers or complaints;Regular product knowledge tests;Remembering hundreds of products","wanted_change":"No comment, or satisfied;More flexible shifts;Clearer targets and bonus rules","tenure":"1 to 3 years"},{"gender":"Male","age":"Under 22","education":"High school or vocational","marital_status":"Single","commute_time":"46 to 60 minutes","sales_experience":"Yes, 1 to 3 years","reason_join":"Good pay;Likes the products and meeting customers;No degree needed","job_expectation":"Strongly disagree","training_usefulness":"Far from the real job","support_in_shift":"Agree","manager_presence":"Disagree","comfortable_feedback":"Agree","kpi_level":"Too high, very hard to reach","kpi_pressure":"Neutral","income_worth":"Agree","training_readiness":"Strongly agree","satisfied_benefit":"Free uniform;Maternity benefits","lunch_time":"Agree","after_work_energy":"Hard to manage, affects my life a lot","family_support":"Neutral","motivation":"Pay and bonuses;Brand image;Friendly coworkers","daily_difficulties":"Difficult customers or complaints;Remembering hundreds of products","wanted_change":"More reliable computers and equipment","tenure":"6 months to 1 year"},{"gender":"Male","age":"22 to 25","education":"College diploma","marital_status":"Married, no children","commute_time":"31 to 45 minutes","sales_experience":"Over 3 years","reason_join":"Good pay;Close to home;No degree needed","job_expectation":"Disagree","training_usefulness":"Far from the real job","support_in_shift":"Disagree","manager_presence":"Disagree","comfortable_feedback":"Agree","kpi_level":"Too high, very hard to reach","kpi_pressure":"Strongly disagree","income_worth":"Strongly disagree","training_readiness":"Disagree","satisfied_benefit":"Health insurance;Company anniversary bonus;Free uniform;Maternity benefits","lunch_time":"Strongly disagree","after_work_energy":"Mostly fine","family_support":"Strongly agree","motivation":"Pay and bonuses;Work environment","daily_difficulties":"","wanted_change":"No comment, or satisfied;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"Under 6 months"},{"gender":"Female","age":"Under 22","education":"High school or vocational","marital_status":"Married, no children","commute_time":"31 to 45 minutes","sales_experience":"None, first sales job","reason_join":"Likes the products and meeting customers;Professional workplace","job_expectation":"Strongly disagree","training_usefulness":"Far from the real job","support_in_shift":"Strongly disagree","manager_presence":"Disagree","comfortable_feedback":"Disagree","kpi_level":"Fairly easy","kpi_pressure":"Strongly agree","income_worth":"Agree","training_readiness":"Neutral","satisfied_benefit":"Company anniversary bonus;Paid leave","lunch_time":"Disagree","after_work_energy":"Works very well","family_support":"Agree","motivation":"Gaining experience","daily_difficulties":"Serving customers all shift without a pause","wanted_change":"No comment, or satisfied;More flexible shifts;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"6 months to 1 year"},{"gender":"Male","age":"26 to 30","education":"High school or vocational","marital_status":"Has children","commute_time":"Under 15 minutes","sales_experience":"Over 3 years","reason_join":"Large, trusted brand;Close to home","job_expectation":"Neutral","training_usefulness":"Rarely useful on the job","support_in_shift":"Strongly disagree","manager_presence":"Agree","comfortable_feedback":"Agree","kpi_level":"A bit high, but possible","kpi_pressure":"Disagree","income_worth":"Neutral","training_readiness":"Agree","satisfied_benefit":"Holiday and target bonuses;Free uniform;Travel or meal allowance;Maternity benefits","lunch_time":"Neutral","after_work_energy":"Works very well","family_support":"Disagree","motivation":"Work environment;Brand image;Promotion prospects","daily_difficulties":"Remembering hundreds of products","wanted_change":"No comment, or satisfied;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"Over 3 years"},{"gender":"Female","age":"Over 30","education":"High school or vocational","marital_status":"Single","commute_time":"46 to 60 minutes","sales_experience":"Over 3 years","reason_join":"Professional workplace","job_expectation":"Neutral","training_usefulness":"Sometimes useful on the job","support_in_shift":"Disagree","manager_presence":"Strongly disagree","comfortable_feedback":"Disagree","kpi_level":"About right","kpi_pressure":"Strongly disagree","income_worth":"Agree","training_readiness":"Strongly disagree","satisfied_benefit":"Holiday and target bonuses;Free uniform;Maternity benefits","lunch_time":"Agree","after_work_energy":"Hard to manage, affects my life a lot","family_support":"Disagree","motivation":"Pay and bonuses","daily_difficulties":"Remembering hundreds of products","wanted_change":"More flexible shifts;More reliable computers and equipment","tenure":"Over 3 years"},{"gender":"Female","age":"26 to 30","education":"College diploma","marital_status":"Has children","commute_time":"Under 15 minutes","sales_experience":"Over 3 years","reason_join":"Professional workplace;No degree needed","job_expectation":"Strongly agree","training_usefulness":"Far from the real job","support_in_shift":"Agree","manager_presence":"Neutral","comfortable_feedback":"Neutral","kpi_level":"A bit high, but possible","kpi_pressure":"Strongly disagree","income_worth":"Strongly disagree","training_readiness":"Agree","satisfied_benefit":"Company anniversary bonus;Travel or meal allowance","lunch_time":"Agree","after_work_energy":"Mostly fine","family_support":"Neutral","motivation":"Brand image","daily_difficulties":"Serving customers all shift without a pause","wanted_change":"More flexible shifts;Clearer targets and bonus rules","tenure":"Under 6 months"},{"gender":"Female","age":"Under 22","education":"College diploma","marital_status":"Married, no children","commute_time":"46 to 60 minutes","sales_experience":"Over 3 years","reason_join":"Large, trusted brand","job_expectation":"Strongly disagree","training_usefulness":"Far from the real job","support_in_shift":"Neutral","manager_presence":"Strongly disagree","comfortable_feedback":"Strongly disagree","kpi_level":"About right","kpi_pressure":"Agree","income_worth":"Agree","training_readiness":"Neutral","satisfied_benefit":"Health insurance","lunch_time":"Strongly disagree","after_work_energy":"Works very well","family_support":"Disagree","motivation":"Work environment;Gaining experience;Friendly coworkers","daily_difficulties":"Reaching targets at month end;Regular product knowledge tests","wanted_change":"No comment, or satisfied;More flexible shifts;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"Over 3 years"},{"gender":"Male","age":"26 to 30","education":"College diploma","marital_status":"Has children","commute_time":"31 to 45 minutes","sales_experience":"Yes, under 1 year","reason_join":"Professional workplace","job_expectation":"Strongly agree","training_usefulness":"Far from the real job","support_in_shift":"Strongly disagree","manager_presence":"Strongly agree","comfortable_feedback":"Neutral","kpi_level":"A bit high, but possible","kpi_pressure":"Strongly disagree","income_worth":"Agree","training_readiness":"Disagree","satisfied_benefit":"Free uniform","lunch_time":"Agree","after_work_energy":"Hard to manage, affects my life a lot","family_support":"Strongly disagree","motivation":"Pay and bonuses;Friendly coworkers","daily_difficulties":"Reaching targets at month end","wanted_change":"No comment, or satisfied;Clearer targets and bonus rules","tenure":"Over 3 years"},{"gender":"Male","age":"Over 30","education":"College diploma","marital_status":"Has children","commute_time":"Under 15 minutes","sales_experience":"None, first sales job","reason_join":"Professional workplace","job_expectation":"Neutral","training_usefulness":"Matches the real job","support_in_shift":"Strongly disagree","manager_presence":"Strongly disagree","comfortable_feedback":"Disagree","kpi_level":"Fairly easy","kpi_pressure":"Strongly agree","income_worth":"Disagree","training_readiness":"Disagree","satisfied_benefit":"Company anniversary bonus;Free uniform;Maternity benefits","lunch_time":"Strongly agree","after_work_energy":"Sometimes inconvenient","family_support":"Neutral","motivation":"Work environment;Friendly coworkers","daily_difficulties":"Remembering hundreds of products","wanted_change":"No comment, or satisfied;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"Over 3 years"},{"gender":"Female","age":"26 to 30","education":"University degree or higher","marital_status":"Married, no children","commute_time":"Under 15 minutes","sales_experience":"Over 3 years","reason_join":"Good pay;Large, trusted brand;No degree needed","job_expectation":"Disagree","training_usefulness":"Far from the real job","support_in_shift":"Disagree","manager_presence":"Disagree","comfortable_feedback":"Strongly disagree","kpi_level":"A bit high, but possible","kpi_pressure":"Neutral","income_worth":"Disagree","training_readiness":"Neutral","satisfied_benefit":"Health insurance;Paid leave;Free uniform;Travel or meal allowance;Maternity benefits","lunch_time":"Neutral","after_work_energy":"Sometimes inconvenient","family_support":"Neutral","motivation":"Pay and bonuses;Gaining experience","daily_difficulties":"Reaching targets at month end","wanted_change":"No comment, or satisfied;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"Under 6 months"},{"gender":"Female","age":"26 to 30","education":"High school or vocational","marital_status":"Single","commute_time":"15 to 30 minutes","sales_experience":"None, first sales job","reason_join":"Good pay;Professional workplace;No degree needed","job_expectation":"Strongly agree","training_usefulness":"Far from the real job","support_in_shift":"Disagree","manager_presence":"Agree","comfortable_feedback":"Strongly disagree","kpi_level":"Too high, very hard to reach","kpi_pressure":"Agree","income_worth":"Neutral","training_readiness":"Agree","satisfied_benefit":"Holiday and target bonuses;Health insurance;Free uniform","lunch_time":"Disagree","after_work_energy":"Sometimes inconvenient","family_support":"Strongly disagree","motivation":"Work environment;Brand image;Gaining experience","daily_difficulties":"Regular product knowledge tests;Remembering hundreds of products","wanted_change":"More reliable computers and equipment","tenure":"Over 3 years"},{"gender":"Female","age":"Over 30","education":"University degree or higher","marital_status":"Has children","commute_time":"46 to 60 minutes","sales_experience":"Over 3 years","reason_join":"Good pay;Large, trusted brand;Close to home","job_expectation":"Agree","training_usefulness":"Rarely useful on the job","support_in_shift":"Agree","manager_presence":"Strongly disagree","comfortable_feedback":"Agree","kpi_level":"About right","kpi_pressure":"Strongly agree","income_worth":"Strongly disagree","training_readiness":"Strongly disagree","satisfied_benefit":"Company anniversary bonus;Paid leave;Travel or meal allowance;Maternity benefits","lunch_time":"Agree","after_work_energy":"Mostly fine","family_support":"Agree","motivation":"Pay and bonuses;Work environment;Brand image;Gaining experience","daily_difficulties":"Reaching targets at month end;Serving customers all shift without a pause","wanted_change":"More reliable computers and equipment","tenure":"Under 6 months"},{"gender":"Female","age":"26 to 30","education":"College diploma","marital_status":"Has children","commute_time":"Over 60 minutes","sales_experience":"Over 3 years","reason_join":"Good pay;Large, trusted brand;Professional workplace","job_expectation":"Strongly disagree","training_usefulness":"Far from the real job","support_in_shift":"Neutral","manager_presence":"Strongly agree","comfortable_feedback":"Neutral","kpi_level":"Too high, very hard to reach","kpi_pressure":"Agree","income_worth":"Disagree","training_readiness":"Disagree","satisfied_benefit":"Health insurance;Free uniform","lunch_time":"Disagree","after_work_energy":"Hard to manage, affects my life a lot","family_support":"Agree","motivation":"Work environment","daily_difficulties":"Serving customers all shift without a pause;Regular product knowledge tests","wanted_change":"More flexible shifts;Clearer targets and bonus rules","tenure":"1 to 3 years"},{"gender":"Female","age":"26 to 30","education":"College diploma","marital_status":"Has children","commute_time":"Under 15 minutes","sales_experience":"Over 3 years","reason_join":"Likes the products and meeting customers","job_expectation":"Disagree","training_usefulness":"Rarely useful on the job","support_in_shift":"Disagree","manager_presence":"Neutral","comfortable_feedback":"Disagree","kpi_level":"A bit high, but possible","kpi_pressure":"Agree","income_worth":"Disagree","training_readiness":"Disagree","satisfied_benefit":"Health insurance;Paid leave","lunch_time":"Neutral","after_work_energy":"Sometimes inconvenient","family_support":"Strongly disagree","motivation":"Work environment;Gaining experience","daily_difficulties":"Serving customers all shift without a pause","wanted_change":"No comment, or satisfied;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"6 months to 1 year"},{"gender":"Female","age":"26 to 30","education":"College diploma","marital_status":"Married, no children","commute_time":"Under 15 minutes","sales_experience":"Over 3 years","reason_join":"Large, trusted brand;Likes the products and meeting customers","job_expectation":"Agree","training_usefulness":"Rarely useful on the job","support_in_shift":"Agree","manager_presence":"Neutral","comfortable_feedback":"Agree","kpi_level":"A bit high, but possible","kpi_pressure":"Strongly disagree","income_worth":"Strongly agree","training_readiness":"Agree","satisfied_benefit":"Free uniform;Maternity benefits","lunch_time":"Disagree","after_work_energy":"Sometimes inconvenient","family_support":"Agree","motivation":"Work environment;Gaining experience","daily_difficulties":"Reaching targets at month end;Regular product knowledge tests;Remembering hundreds of products","wanted_change":"No comment, or satisfied;More flexible shifts;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"Under 6 months"},{"gender":"Female","age":"22 to 25","education":"College diploma","marital_status":"Married, no children","commute_time":"Under 15 minutes","sales_experience":"Over 3 years","reason_join":"Likes the products and meeting customers;Professional workplace;Close to home;No degree needed","job_expectation":"Disagree","training_usefulness":"Rarely useful on the job","support_in_shift":"Neutral","manager_presence":"Neutral","comfortable_feedback":"Strongly agree","kpi_level":"Too high, very hard to reach","kpi_pressure":"Disagree","income_worth":"Neutral","training_readiness":"Disagree","satisfied_benefit":"Free uniform","lunch_time":"Neutral","after_work_energy":"Sometimes inconvenient","family_support":"Strongly disagree","motivation":"Work environment;Brand image","daily_difficulties":"","wanted_change":"No comment, or satisfied;More reliable computers and equipment","tenure":"Over 3 years"},{"gender":"Male","age":"Under 22","education":"College diploma","marital_status":"Single","commute_time":"Under 15 minutes","sales_experience":"Yes, under 1 year","reason_join":"Professional workplace;No degree needed","job_expectation":"Neutral","training_usefulness":"Far from the real job","support_in_shift":"Strongly agree","manager_presence":"Neutral","comfortable_feedback":"Disagree","kpi_level":"Too high, very hard to reach","kpi_pressure":"Strongly disagree","income_worth":"Neutral","training_readiness":"Neutral","satisfied_benefit":"Free uniform;Travel or meal allowance","lunch_time":"Disagree","after_work_energy":"Works very well","family_support":"Agree","motivation":"Brand image;Gaining experience;Promotion prospects;Friendly coworkers","daily_difficulties":"Reaching targets at month end;Remembering hundreds of products","wanted_change":"","tenure":"Under 6 months"},{"gender":"Female","age":"Under 22","education":"High school or vocational","marital_status":"Has children","commute_time":"Over 60 minutes","sales_experience":"None, first sales job","reason_join":"Professional workplace","job_expectation":"Agree","training_usefulness":"Rarely useful on the job","support_in_shift":"Strongly agree","manager_presence":"Strongly agree","comfortable_feedback":"Strongly agree","kpi_level":"Too high, very hard to reach","kpi_pressure":"Agree","income_worth":"Agree","training_readiness":"Strongly disagree","satisfied_benefit":"Health insurance;Company anniversary bonus;Travel or meal allowance","lunch_time":"Strongly disagree","after_work_energy":"Works very well","family_support":"Disagree","motivation":"Pay and bonuses;Brand image;Gaining experience","daily_difficulties":"Regular product knowledge tests;Remembering hundreds of products","wanted_change":"No comment, or satisfied;More flexible shifts","tenure":"Over 3 years"},{"gender":"Female","age":"22 to 25","education":"College diploma","marital_status":"Single","commute_time":"31 to 45 minutes","sales_experience":"Over 3 years","reason_join":"Professional workplace;Close to home","job_expectation":"Disagree","training_usefulness":"Far from the real job","support_in_shift":"Strongly agree","manager_presence":"Strongly disagree","comfortable_feedback":"Disagree","kpi_level":"Too high, very hard to reach","kpi_pressure":"Disagree","income_worth":"Neutral","training_readiness":"Strongly agree","satisfied_benefit":"Health insurance;Company anniversary bonus;Paid leave","lunch_time":"Strongly disagree","after_work_energy":"Hard to manage, affects my life a lot","family_support":"Neutral","motivation":"Work environment;Gaining experience;Friendly coworkers","daily_difficulties":"","wanted_change":"Clearer targets and bonus rules","tenure":"6 months to 1 year"},{"gender":"Female","age":"Under 22","education":"High school or vocational","marital_status":"Single","commute_time":"Over 60 minutes","sales_experience":"None, first sales job","reason_join":"Likes the products and meeting customers;No degree needed","job_expectation":"Strongly agree","training_usefulness":"Rarely useful on the job","support_in_shift":"Neutral","manager_presence":"Neutral","comfortable_feedback":"Disagree","kpi_level":"Fairly easy","kpi_pressure":"Strongly disagree","income_worth":"Agree","training_readiness":"Neutral","satisfied_benefit":"Company anniversary bonus;Free uniform","lunch_time":"Neutral","after_work_energy":"Works very well","family_support":"Neutral","motivation":"Brand image;Gaining experience","daily_difficulties":"Reaching targets at month end;Serving customers all shift without a pause;Remembering hundreds of products","wanted_change":"No comment, or satisfied;More flexible shifts;Clearer targets and bonus rules","tenure":"6 months to 1 year"},{"gender":"Female","age":"Under 22","education":"High school or vocational","marital_status":"Has children","commute_time":"46 to 60 minutes","sales_experience":"Yes, 1 to 3 years","reason_join":"Close to home;No degree needed","job_expectation":"Disagree","training_usefulness":"Far from the real job","support_in_shift":"Disagree","manager_presence":"Agree","comfortable_feedback":"Agree","kpi_level":"About right","kpi_pressure":"Neutral","income_worth":"Strongly agree","training_readiness":"Disagree","satisfied_benefit":"","lunch_time":"Agree","after_work_energy":"Mostly fine","family_support":"Strongly disagree","motivation":"Brand image;Friendly coworkers","daily_difficulties":"Difficult customers or complaints;Serving customers all shift without a pause;Regular product knowledge tests","wanted_change":"More flexible shifts;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"Under 6 months"},{"gender":"Female","age":"26 to 30","education":"College diploma","marital_status":"Has children","commute_time":"46 to 60 minutes","sales_experience":"None, first sales job","reason_join":"Good pay;Likes the products and meeting customers;Professional workplace;Close to home;No degree needed","job_expectation":"Strongly agree","training_usefulness":"Rarely useful on the job","support_in_shift":"Strongly disagree","manager_presence":"Strongly disagree","comfortable_feedback":"Neutral","kpi_level":"A bit high, but possible","kpi_pressure":"Agree","income_worth":"Disagree","training_readiness":"Disagree","satisfied_benefit":"Health insurance;Travel or meal allowance","lunch_time":"Neutral","after_work_energy":"Hard to manage, affects my life a lot","family_support":"Disagree","motivation":"Work environment;Brand image;Gaining experience;Friendly coworkers","daily_difficulties":"Difficult customers or complaints;Regular product knowledge tests;Remembering hundreds of products","wanted_change":"No comment, or satisfied;More reliable computers and equipment","tenure":"Over 3 years"},{"gender":"Male","age":"26 to 30","education":"College diploma","marital_status":"Single","commute_time":"15 to 30 minutes","sales_experience":"Yes, 1 to 3 years","reason_join":"No degree needed","job_expectation":"Strongly disagree","training_usefulness":"Far from the real job","support_in_shift":"Strongly agree","manager_presence":"Strongly agree","comfortable_feedback":"Neutral","kpi_level":"A bit high, but possible","kpi_pressure":"Strongly disagree","income_worth":"Agree","training_readiness":"Strongly disagree","satisfied_benefit":"Health insurance;Free uniform;Maternity benefits","lunch_time":"Strongly disagree","after_work_energy":"Hard to manage, affects my life a lot","family_support":"Agree","motivation":"Work environment;Gaining experience;Friendly coworkers","daily_difficulties":"Regular product knowledge tests;Remembering hundreds of products","wanted_change":"No comment, or satisfied;More flexible shifts","tenure":"1 to 3 years"},{"gender":"Male","age":"Under 22","education":"College diploma","marital_status":"Married, no children","commute_time":"Under 15 minutes","sales_experience":"None, first sales job","reason_join":"Likes the products and meeting customers","job_expectation":"Strongly agree","training_usefulness":"Sometimes useful on the job","support_in_shift":"Strongly agree","manager_presence":"Disagree","comfortable_feedback":"Neutral","kpi_level":"About right","kpi_pressure":"Strongly agree","income_worth":"Neutral","training_readiness":"Strongly disagree","satisfied_benefit":"Holiday and target bonuses;Health insurance;Company anniversary bonus;Free uniform;Maternity benefits","lunch_time":"Agree","after_work_energy":"Mostly fine","family_support":"Agree","motivation":"Pay and bonuses;Work environment;Brand image;Gaining experience;Promotion prospects;Friendly coworkers","daily_difficulties":"Serving customers all shift without a pause","wanted_change":"More flexible shifts;More reliable computers and equipment","tenure":"Under 6 months"},{"gender":"Female","age":"26 to 30","education":"University degree or higher","marital_status":"Single","commute_time":"31 to 45 minutes","sales_experience":"Yes, under 1 year","reason_join":"Large, trusted brand;Professional workplace;Close to home","job_expectation":"Agree","training_usefulness":"Sometimes useful on the job","support_in_shift":"Strongly agree","manager_presence":"Neutral","comfortable_feedback":"Neutral","kpi_level":"About right","kpi_pressure":"Strongly agree","income_worth":"Neutral","training_readiness":"Strongly disagree","satisfied_benefit":"Free uniform;Maternity benefits","lunch_time":"Agree","after_work_energy":"Mostly fine","family_support":"Strongly disagree","motivation":"Gaining experience;Promotion prospects","daily_difficulties":"Regular product knowledge tests;Remembering hundreds of products","wanted_change":"Clearer targets and bonus rules","tenure":"Under 6 months"},{"gender":"Male","age":"26 to 30","education":"High school or vocational","marital_status":"Single","commute_time":"Under 15 minutes","sales_experience":"Yes, 1 to 3 years","reason_join":"Likes the products and meeting customers;Professional workplace","job_expectation":"Strongly agree","training_usefulness":"Far from the real job","support_in_shift":"Strongly disagree","manager_presence":"Neutral","comfortable_feedback":"Strongly agree","kpi_level":"A bit high, but possible","kpi_pressure":"Strongly agree","income_worth":"Disagree","training_readiness":"Strongly disagree","satisfied_benefit":"Health insurance","lunch_time":"Neutral","after_work_energy":"Sometimes inconvenient","family_support":"Disagree","motivation":"Brand image;Friendly coworkers","daily_difficulties":"Reaching targets at month end;Serving customers all shift without a pause;Regular product knowledge tests;Remembering hundreds of products","wanted_change":"No comment, or satisfied;More flexible shifts;More reliable computers and equipment","tenure":"Over 3 years"},{"gender":"Male","age":"Over 30","education":"University degree or higher","marital_status":"Single","commute_time":"31 to 45 minutes","sales_experience":"Yes, 1 to 3 years","reason_join":"Likes the products and meeting customers;Close to home","job_expectation":"Strongly agree","training_usefulness":"Rarely useful on the job","support_in_shift":"Neutral","manager_presence":"Disagree","comfortable_feedback":"Disagree","kpi_level":"Too high, very hard to reach","kpi_pressure":"Disagree","income_worth":"Strongly agree","training_readiness":"Strongly disagree","satisfied_benefit":"Holiday and target bonuses","lunch_time":"Neutral","after_work_energy":"Works very well","family_support":"Strongly disagree","motivation":"Work environment;Brand image;Promotion prospects","daily_difficulties":"Difficult customers or complaints;Regular product knowledge tests","wanted_change":"No comment, or satisfied;More flexible shifts;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"Under 6 months"},{"gender":"Female","age":"26 to 30","education":"High school or vocational","marital_status":"Married, no children","commute_time":"15 to 30 minutes","sales_experience":"Yes, under 1 year","reason_join":"Good pay;Professional workplace","job_expectation":"Neutral","training_usefulness":"Far from the real job","support_in_shift":"Agree","manager_presence":"Strongly disagree","comfortable_feedback":"Strongly agree","kpi_level":"A bit high, but possible","kpi_pressure":"Agree","income_worth":"Agree","training_readiness":"Strongly disagree","satisfied_benefit":"Travel or meal allowance","lunch_time":"Strongly disagree","after_work_energy":"Hard to manage, affects my life a lot","family_support":"Agree","motivation":"Work environment;Gaining experience","daily_difficulties":"","wanted_change":"More flexible shifts;Clearer targets and bonus rules","tenure":"Under 6 months"},{"gender":"Female","age":"Over 30","education":"College diploma","marital_status":"Single","commute_time":"15 to 30 minutes","sales_experience":"None, first sales job","reason_join":"Good pay;Close to home","job_expectation":"Strongly agree","training_usefulness":"Sometimes useful on the job","support_in_shift":"Neutral","manager_presence":"Disagree","comfortable_feedback":"Neutral","kpi_level":"Too high, very hard to reach","kpi_pressure":"Strongly agree","income_worth":"Disagree","training_readiness":"Agree","satisfied_benefit":"Holiday and target bonuses;Health insurance","lunch_time":"Strongly disagree","after_work_energy":"Works very well","family_support":"Disagree","motivation":"Brand image","daily_difficulties":"","wanted_change":"No comment, or satisfied","tenure":"1 to 3 years"},{"gender":"Male","age":"Under 22","education":"High school or vocational","marital_status":"Single","commute_time":"31 to 45 minutes","sales_experience":"Over 3 years","reason_join":"Professional workplace","job_expectation":"Neutral","training_usefulness":"Far from the real job","support_in_shift":"Strongly agree","manager_presence":"Agree","comfortable_feedback":"Strongly agree","kpi_level":"About right","kpi_pressure":"Agree","income_worth":"Disagree","training_readiness":"Agree","satisfied_benefit":"Health insurance;Paid leave;Free uniform","lunch_time":"Strongly disagree","after_work_energy":"Sometimes inconvenient","family_support":"Agree","motivation":"Work environment;Gaining experience;Friendly coworkers","daily_difficulties":"Reaching targets at month end","wanted_change":"","tenure":"1 to 3 years"},{"gender":"Male","age":"26 to 30","education":"High school or vocational","marital_status":"Has children","commute_time":"15 to 30 minutes","sales_experience":"Over 3 years","reason_join":"Good pay;Professional workplace","job_expectation":"Disagree","training_usefulness":"Sometimes useful on the job","support_in_shift":"Agree","manager_presence":"Strongly disagree","comfortable_feedback":"Neutral","kpi_level":"About right","kpi_pressure":"Strongly agree","income_worth":"Strongly disagree","training_readiness":"Strongly disagree","satisfied_benefit":"Maternity benefits","lunch_time":"Agree","after_work_energy":"Sometimes inconvenient","family_support":"Strongly disagree","motivation":"Pay and bonuses;Work environment;Gaining experience","daily_difficulties":"Difficult customers or complaints;Reaching targets at month end;Regular product knowledge tests","wanted_change":"More flexible shifts;More reliable computers and equipment","tenure":"6 months to 1 year"},{"gender":"Female","age":"26 to 30","education":"University degree or higher","marital_status":"Has children","commute_time":"31 to 45 minutes","sales_experience":"Over 3 years","reason_join":"Good pay","job_expectation":"Strongly disagree","training_usefulness":"Far from the real job","support_in_shift":"Neutral","manager_presence":"Disagree","comfortable_feedback":"Disagree","kpi_level":"About right","kpi_pressure":"Strongly agree","income_worth":"Strongly agree","training_readiness":"Disagree","satisfied_benefit":"Company anniversary bonus;Free uniform","lunch_time":"Strongly agree","after_work_energy":"Sometimes inconvenient","family_support":"Strongly disagree","motivation":"Pay and bonuses;Work environment;Brand image;Gaining experience;Promotion prospects","daily_difficulties":"Serving customers all shift without a pause","wanted_change":"No comment, or satisfied;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"1 to 3 years"},{"gender":"Male","age":"26 to 30","education":"High school or vocational","marital_status":"Married, no children","commute_time":"Under 15 minutes","sales_experience":"Yes, 1 to 3 years","reason_join":"No degree needed","job_expectation":"Disagree","training_usefulness":"Rarely useful on the job","support_in_shift":"Neutral","manager_presence":"Neutral","comfortable_feedback":"Neutral","kpi_level":"Fairly easy","kpi_pressure":"Disagree","income_worth":"Agree","training_readiness":"Strongly disagree","satisfied_benefit":"Health insurance;Paid leave;Free uniform","lunch_time":"Strongly agree","after_work_energy":"Mostly fine","family_support":"Agree","motivation":"Work environment;Brand image;Gaining experience","daily_difficulties":"Difficult customers or complaints","wanted_change":"More reliable computers and equipment","tenure":"6 months to 1 year"},{"gender":"Male","age":"Under 22","education":"High school or vocational","marital_status":"Has children","commute_time":"15 to 30 minutes","sales_experience":"None, first sales job","reason_join":"Large, trusted brand;Professional workplace","job_expectation":"Agree","training_usefulness":"Sometimes useful on the job","support_in_shift":"Agree","manager_presence":"Agree","comfortable_feedback":"Agree","kpi_level":"A bit high, but possible","kpi_pressure":"Agree","income_worth":"Strongly disagree","training_readiness":"Agree","satisfied_benefit":"Free uniform;Travel or meal allowance;Maternity benefits","lunch_time":"Strongly agree","after_work_energy":"Sometimes inconvenient","family_support":"Strongly agree","motivation":"Work environment;Brand image;Friendly coworkers","daily_difficulties":"Serving customers all shift without a pause;Regular product knowledge tests","wanted_change":"No comment, or satisfied;More flexible shifts;More reliable computers and equipment","tenure":"Over 3 years"},{"gender":"Male","age":"26 to 30","education":"College diploma","marital_status":"Single","commute_time":"Under 15 minutes","sales_experience":"None, first sales job","reason_join":"Professional workplace","job_expectation":"Disagree","training_usefulness":"Rarely useful on the job","support_in_shift":"Neutral","manager_presence":"Agree","comfortable_feedback":"Strongly agree","kpi_level":"Too high, very hard to reach","kpi_pressure":"Neutral","income_worth":"Strongly agree","training_readiness":"Strongly disagree","satisfied_benefit":"Health insurance;Free uniform;Maternity benefits","lunch_time":"Agree","after_work_energy":"Hard to manage, affects my life a lot","family_support":"Strongly agree","motivation":"Brand image","daily_difficulties":"Reaching targets at month end;Regular product knowledge tests;Remembering hundreds of products","wanted_change":"No comment, or satisfied;Clearer targets and bonus rules","tenure":"Under 6 months"},{"gender":"Male","age":"26 to 30","education":"College diploma","marital_status":"Married, no children","commute_time":"46 to 60 minutes","sales_experience":"Yes, 1 to 3 years","reason_join":"Likes the products and meeting customers;No degree needed","job_expectation":"Disagree","training_usefulness":"Far from the real job","support_in_shift":"Strongly agree","manager_presence":"Strongly agree","comfortable_feedback":"Agree","kpi_level":"Too high, very hard to reach","kpi_pressure":"Strongly disagree","income_worth":"Strongly agree","training_readiness":"Strongly disagree","satisfied_benefit":"Holiday and target bonuses;Company anniversary bonus;Maternity benefits","lunch_time":"Agree","after_work_energy":"Works very well","family_support":"Neutral","motivation":"Work environment","daily_difficulties":"Serving customers all shift without a pause;Remembering hundreds of products","wanted_change":"More reliable computers and equipment","tenure":"1 to 3 years"},{"gender":"Female","age":"Under 22","education":"High school or vocational","marital_status":"Single","commute_time":"Under 15 minutes","sales_experience":"Over 3 years","reason_join":"Good pay;No degree needed","job_expectation":"Neutral","training_usefulness":"Rarely useful on the job","support_in_shift":"Strongly disagree","manager_presence":"Agree","comfortable_feedback":"Strongly agree","kpi_level":"About right","kpi_pressure":"Neutral","income_worth":"Strongly disagree","training_readiness":"Agree","satisfied_benefit":"Holiday and target bonuses;Health insurance;Travel or meal allowance;Maternity benefits","lunch_time":"Neutral","after_work_energy":"Mostly fine","family_support":"Strongly agree","motivation":"Pay and bonuses;Brand image;Gaining experience;Friendly coworkers","daily_difficulties":"Regular product knowledge tests;Remembering hundreds of products","wanted_change":"No comment, or satisfied;More flexible shifts;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"6 months to 1 year"},{"gender":"Male","age":"Under 22","education":"College diploma","marital_status":"Has children","commute_time":"31 to 45 minutes","sales_experience":"Yes, under 1 year","reason_join":"","job_expectation":"Agree","training_usefulness":"Far from the real job","support_in_shift":"Strongly agree","manager_presence":"Strongly disagree","comfortable_feedback":"Strongly disagree","kpi_level":"A bit high, but possible","kpi_pressure":"Strongly disagree","income_worth":"Agree","training_readiness":"Disagree","satisfied_benefit":"Holiday and target bonuses;Free uniform","lunch_time":"Strongly disagree","after_work_energy":"Works very well","family_support":"Strongly agree","motivation":"Work environment;Brand image;Gaining experience;Promotion prospects;Friendly coworkers","daily_difficulties":"Difficult customers or complaints;Remembering hundreds of products","wanted_change":"Clearer targets and bonus rules","tenure":"1 to 3 years"},{"gender":"Female","age":"Under 22","education":"College diploma","marital_status":"Married, no children","commute_time":"46 to 60 minutes","sales_experience":"None, first sales job","reason_join":"Close to home;No degree needed","job_expectation":"Strongly agree","training_usefulness":"Far from the real job","support_in_shift":"Strongly agree","manager_presence":"Neutral","comfortable_feedback":"Strongly agree","kpi_level":"About right","kpi_pressure":"Disagree","income_worth":"Strongly disagree","training_readiness":"Strongly agree","satisfied_benefit":"Holiday and target bonuses;Health insurance;Company anniversary bonus;Free uniform;Maternity benefits","lunch_time":"Disagree","after_work_energy":"Mostly fine","family_support":"Disagree","motivation":"Work environment;Gaining experience","daily_difficulties":"Serving customers all shift without a pause;Remembering hundreds of products","wanted_change":"More flexible shifts","tenure":"1 to 3 years"},{"gender":"Female","age":"Under 22","education":"College diploma","marital_status":"Has children","commute_time":"Over 60 minutes","sales_experience":"Yes, 1 to 3 years","reason_join":"Likes the products and meeting customers;Close to home","job_expectation":"Neutral","training_usefulness":"Matches the real job","support_in_shift":"Disagree","manager_presence":"Neutral","comfortable_feedback":"Strongly disagree","kpi_level":"Too high, very hard to reach","kpi_pressure":"Disagree","income_worth":"Strongly disagree","training_readiness":"Agree","satisfied_benefit":"Paid leave","lunch_time":"Agree","after_work_energy":"Works very well","family_support":"Strongly disagree","motivation":"Work environment;Brand image;Gaining experience;Friendly coworkers","daily_difficulties":"Reaching targets at month end;Serving customers all shift without a pause;Regular product knowledge tests","wanted_change":"More flexible shifts;More reliable computers and equipment","tenure":"Under 6 months"},{"gender":"Female","age":"22 to 25","education":"High school or vocational","marital_status":"Married, no children","commute_time":"46 to 60 minutes","sales_experience":"Over 3 years","reason_join":"Professional workplace;No degree needed","job_expectation":"Neutral","training_usefulness":"Sometimes useful on the job","support_in_shift":"Neutral","manager_presence":"Disagree","comfortable_feedback":"Strongly disagree","kpi_level":"About right","kpi_pressure":"Agree","income_worth":"Neutral","training_readiness":"Agree","satisfied_benefit":"Holiday and target bonuses;Company anniversary bonus;Free uniform","lunch_time":"Strongly agree","after_work_energy":"Hard to manage, affects my life a lot","family_support":"Neutral","motivation":"Pay and bonuses;Work environment;Promotion prospects;Friendly coworkers","daily_difficulties":"Regular product knowledge tests;Remembering hundreds of products","wanted_change":"No comment, or satisfied;More flexible shifts;More reliable computers and equipment","tenure":"6 months to 1 year"},{"gender":"Male","age":"Under 22","education":"College diploma","marital_status":"Single","commute_time":"Over 60 minutes","sales_experience":"Yes, under 1 year","reason_join":"Large, trusted brand;No degree needed","job_expectation":"Disagree","training_usefulness":"Far from the real job","support_in_shift":"Agree","manager_presence":"Neutral","comfortable_feedback":"Neutral","kpi_level":"A bit high, but possible","kpi_pressure":"Agree","income_worth":"Neutral","training_readiness":"Neutral","satisfied_benefit":"Free uniform;Travel or meal allowance","lunch_time":"Strongly disagree","after_work_energy":"Sometimes inconvenient","family_support":"Strongly disagree","motivation":"Pay and bonuses;Brand image","daily_difficulties":"Difficult customers or complaints","wanted_change":"More flexible shifts;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"Over 3 years"},{"gender":"Male","age":"26 to 30","education":"College diploma","marital_status":"Married, no children","commute_time":"Over 60 minutes","sales_experience":"Over 3 years","reason_join":"Good pay;No degree needed","job_expectation":"Neutral","training_usefulness":"Sometimes useful on the job","support_in_shift":"Neutral","manager_presence":"Neutral","comfortable_feedback":"Strongly disagree","kpi_level":"About right","kpi_pressure":"Strongly disagree","income_worth":"Agree","training_readiness":"Disagree","satisfied_benefit":"Company anniversary bonus;Free uniform;Travel or meal allowance","lunch_time":"Strongly agree","after_work_energy":"Mostly fine","family_support":"Disagree","motivation":"Brand image;Promotion prospects","daily_difficulties":"","wanted_change":"No comment, or satisfied;More flexible shifts;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"Over 3 years"},{"gender":"Female","age":"Over 30","education":"High school or vocational","marital_status":"Single","commute_time":"31 to 45 minutes","sales_experience":"Yes, under 1 year","reason_join":"Good pay;No degree needed","job_expectation":"Strongly agree","training_usefulness":"Matches the real job","support_in_shift":"Agree","manager_presence":"Disagree","comfortable_feedback":"Neutral","kpi_level":"About right","kpi_pressure":"Disagree","income_worth":"Strongly agree","training_readiness":"Strongly agree","satisfied_benefit":"Free uniform","lunch_time":"Agree","after_work_energy":"Sometimes inconvenient","family_support":"Strongly agree","motivation":"Work environment;Brand image","daily_difficulties":"Reaching targets at month end;Regular product knowledge tests;Remembering hundreds of products","wanted_change":"No comment, or satisfied;Clearer targets and bonus rules","tenure":"Under 6 months"},{"gender":"Female","age":"Under 22","education":"High school or vocational","marital_status":"Has children","commute_time":"15 to 30 minutes","sales_experience":"Yes, 1 to 3 years","reason_join":"","job_expectation":"Strongly agree","training_usefulness":"Far from the real job","support_in_shift":"Disagree","manager_presence":"Agree","comfortable_feedback":"Strongly agree","kpi_level":"Fairly easy","kpi_pressure":"Strongly disagree","income_worth":"Disagree","training_readiness":"Strongly disagree","satisfied_benefit":"Paid leave;Free uniform","lunch_time":"Agree","after_work_energy":"Works very well","family_support":"Strongly agree","motivation":"Friendly coworkers","daily_difficulties":"Regular product knowledge tests;Remembering hundreds of products","wanted_change":"Clearer targets and bonus rules","tenure":"6 months to 1 year"},{"gender":"Male","age":"Under 22","education":"University degree or higher","marital_status":"Single","commute_time":"Under 15 minutes","sales_experience":"Over 3 years","reason_join":"Professional workplace;No degree needed","job_expectation":"Neutral","training_usefulness":"Sometimes useful on the job","support_in_shift":"Disagree","manager_presence":"Strongly agree","comfortable_feedback":"Agree","kpi_level":"About right","kpi_pressure":"Strongly disagree","income_worth":"Strongly disagree","training_readiness":"Strongly disagree","satisfied_benefit":"Health insurance;Maternity benefits","lunch_time":"Neutral","after_work_energy":"Works very well","family_support":"Strongly disagree","motivation":"Brand image","daily_difficulties":"Difficult customers or complaints;Serving customers all shift without a pause","wanted_change":"More flexible shifts;Clearer targets and bonus rules","tenure":"6 months to 1 year"},{"gender":"Female","age":"Under 22","education":"College diploma","marital_status":"Married, no children","commute_time":"Under 15 minutes","sales_experience":"None, first sales job","reason_join":"Likes the products and meeting customers;Professional workplace","job_expectation":"Disagree","training_usefulness":"Far from the real job","support_in_shift":"Neutral","manager_presence":"Neutral","comfortable_feedback":"Disagree","kpi_level":"Too high, very hard to reach","kpi_pressure":"Agree","income_worth":"Strongly disagree","training_readiness":"Agree","satisfied_benefit":"Holiday and target bonuses;Health insurance","lunch_time":"Strongly disagree","after_work_energy":"Mostly fine","family_support":"Strongly disagree","motivation":"Gaining experience","daily_difficulties":"","wanted_change":"No comment, or satisfied;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"1 to 3 years"},{"gender":"Male","age":"Over 30","education":"College diploma","marital_status":"Married, no children","commute_time":"31 to 45 minutes","sales_experience":"Over 3 years","reason_join":"Large, trusted brand;Professional workplace","job_expectation":"Disagree","training_usefulness":"Rarely useful on the job","support_in_shift":"Neutral","manager_presence":"Neutral","comfortable_feedback":"Neutral","kpi_level":"About right","kpi_pressure":"Neutral","income_worth":"Strongly agree","training_readiness":"Neutral","satisfied_benefit":"Holiday and target bonuses;Health insurance;Free uniform","lunch_time":"Agree","after_work_energy":"Works very well","family_support":"Strongly disagree","motivation":"Brand image","daily_difficulties":"Remembering hundreds of products","wanted_change":"More flexible shifts;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"Under 6 months"},{"gender":"Female","age":"26 to 30","education":"College diploma","marital_status":"Married, no children","commute_time":"46 to 60 minutes","sales_experience":"Yes, 1 to 3 years","reason_join":"Professional workplace;Close to home;No degree needed","job_expectation":"Strongly disagree","training_usefulness":"Matches the real job","support_in_shift":"Neutral","manager_presence":"Strongly agree","comfortable_feedback":"Neutral","kpi_level":"Too high, very hard to reach","kpi_pressure":"Agree","income_worth":"Agree","training_readiness":"Agree","satisfied_benefit":"Holiday and target bonuses;Maternity benefits","lunch_time":"Disagree","after_work_energy":"Hard to manage, affects my life a lot","family_support":"Neutral","motivation":"Work environment;Brand image;Gaining experience;Promotion prospects","daily_difficulties":"Difficult customers or complaints;Remembering hundreds of products","wanted_change":"More reliable computers and equipment","tenure":"Over 3 years"},{"gender":"Female","age":"22 to 25","education":"High school or vocational","marital_status":"Married, no children","commute_time":"Under 15 minutes","sales_experience":"Yes, 1 to 3 years","reason_join":"Good pay;No degree needed","job_expectation":"Agree","training_usefulness":"Far from the real job","support_in_shift":"Agree","manager_presence":"Agree","comfortable_feedback":"Agree","kpi_level":"Too high, very hard to reach","kpi_pressure":"Strongly agree","income_worth":"Neutral","training_readiness":"Agree","satisfied_benefit":"Company anniversary bonus;Paid leave","lunch_time":"Strongly disagree","after_work_energy":"Mostly fine","family_support":"Disagree","motivation":"Work environment;Brand image;Gaining experience","daily_difficulties":"Regular product knowledge tests;Remembering hundreds of products","wanted_change":"More flexible shifts;Clearer targets and bonus rules","tenure":"Under 6 months"},{"gender":"Female","age":"22 to 25","education":"High school or vocational","marital_status":"Married, no children","commute_time":"31 to 45 minutes","sales_experience":"Yes, under 1 year","reason_join":"Likes the products and meeting customers;Professional workplace;Close to home;No degree needed","job_expectation":"Neutral","training_usefulness":"Matches the real job","support_in_shift":"Disagree","manager_presence":"Disagree","comfortable_feedback":"Neutral","kpi_level":"Fairly easy","kpi_pressure":"Disagree","income_worth":"Disagree","training_readiness":"Disagree","satisfied_benefit":"Health insurance;Company anniversary bonus;Free uniform","lunch_time":"Disagree","after_work_energy":"Sometimes inconvenient","family_support":"Strongly agree","motivation":"Gaining experience","daily_difficulties":"Reaching targets at month end;Remembering hundreds of products","wanted_change":"No comment, or satisfied;More reliable computers and equipment","tenure":"1 to 3 years"},{"gender":"Male","age":"26 to 30","education":"College diploma","marital_status":"Has children","commute_time":"46 to 60 minutes","sales_experience":"None, first sales job","reason_join":"Likes the products and meeting customers;Professional workplace;No degree needed","job_expectation":"Disagree","training_usefulness":"Far from the real job","support_in_shift":"Disagree","manager_presence":"Agree","comfortable_feedback":"Disagree","kpi_level":"Too high, very hard to reach","kpi_pressure":"Strongly disagree","income_worth":"Strongly agree","training_readiness":"Agree","satisfied_benefit":"Company anniversary bonus;Paid leave","lunch_time":"Strongly disagree","after_work_energy":"Works very well","family_support":"Strongly agree","motivation":"Brand image;Promotion prospects;Friendly coworkers","daily_difficulties":"Serving customers all shift without a pause;Regular product knowledge tests;Remembering hundreds of products","wanted_change":"No comment, or satisfied;More reliable computers and equipment","tenure":"Under 6 months"},{"gender":"Female","age":"Under 22","education":"College diploma","marital_status":"Has children","commute_time":"15 to 30 minutes","sales_experience":"Yes, 1 to 3 years","reason_join":"Professional workplace;No degree needed","job_expectation":"Strongly agree","training_usefulness":"Rarely useful on the job","support_in_shift":"Neutral","manager_presence":"Neutral","comfortable_feedback":"Strongly agree","kpi_level":"About right","kpi_pressure":"Neutral","income_worth":"Neutral","training_readiness":"Agree","satisfied_benefit":"Travel or meal allowance;Maternity benefits","lunch_time":"Agree","after_work_energy":"Works very well","family_support":"Agree","motivation":"Work environment;Gaining experience;Friendly coworkers","daily_difficulties":"Difficult customers or complaints;Regular product knowledge tests;Remembering hundreds of products","wanted_change":"No comment, or satisfied;More flexible shifts;Clearer targets and bonus rules","tenure":"Over 3 years"},{"gender":"Female","age":"22 to 25","education":"High school or vocational","marital_status":"Married, no children","commute_time":"Under 15 minutes","sales_experience":"Yes, 1 to 3 years","reason_join":"Professional workplace;Close to home;No degree needed","job_expectation":"Strongly agree","training_usefulness":"Far from the real job","support_in_shift":"Neutral","manager_presence":"Strongly agree","comfortable_feedback":"Disagree","kpi_level":"About right","kpi_pressure":"Strongly disagree","income_worth":"Disagree","training_readiness":"Strongly agree","satisfied_benefit":"Company anniversary bonus;Paid leave;Free uniform;Maternity benefits","lunch_time":"Strongly disagree","after_work_energy":"Works very well","family_support":"Strongly disagree","motivation":"Work environment;Brand image;Gaining experience","daily_difficulties":"Reaching targets at month end;Serving customers all shift without a pause;Regular product knowledge tests;Remembering hundreds of products","wanted_change":"No comment, or satisfied;Clearer targets and bonus rules","tenure":"6 months to 1 year"},{"gender":"Female","age":"Under 22","education":"University degree or higher","marital_status":"Has children","commute_time":"31 to 45 minutes","sales_experience":"Over 3 years","reason_join":"Good pay;Professional workplace;Close to home;No degree needed","job_expectation":"Strongly disagree","training_usefulness":"Rarely useful on the job","support_in_shift":"Agree","manager_presence":"Agree","comfortable_feedback":"Strongly agree","kpi_level":"Too high, very hard to reach","kpi_pressure":"Agree","income_worth":"Strongly agree","training_readiness":"Strongly disagree","satisfied_benefit":"Holiday and target bonuses;Health insurance","lunch_time":"Strongly agree","after_work_energy":"Works very well","family_support":"Agree","motivation":"Work environment;Brand image;Gaining experience","daily_difficulties":"Regular product knowledge tests","wanted_change":"No comment, or satisfied;Clearer targets and bonus rules","tenure":"6 months to 1 year"},{"gender":"Male","age":"Over 30","education":"High school or vocational","marital_status":"Has children","commute_time":"31 to 45 minutes","sales_experience":"Over 3 years","reason_join":"Professional workplace","job_expectation":"Disagree","training_usefulness":"Rarely useful on the job","support_in_shift":"Neutral","manager_presence":"Agree","comfortable_feedback":"Strongly disagree","kpi_level":"Fairly easy","kpi_pressure":"Agree","income_worth":"Agree","training_readiness":"Neutral","satisfied_benefit":"Company anniversary bonus;Travel or meal allowance","lunch_time":"Disagree","after_work_energy":"Mostly fine","family_support":"Agree","motivation":"Work environment;Gaining experience","daily_difficulties":"Difficult customers or complaints;Serving customers all shift without a pause","wanted_change":"No comment, or satisfied;More flexible shifts;Clearer targets and bonus rules;More reliable computers and equipment","tenure":"Under 6 months"}];
+
+// Questions configuration
+const QUESTIONS = [
+  { id: "gioitinh", title: "Gender", type: "single", category: "Background", options: ["Female", "Male"], field: "gender" },
+  { id: "tuoi", title: "Q2. Age group", type: "single", category: "Background", options: ["Under 22", "22 to 25", "26 to 30", "Over 30"], field: "age" },
+  { id: "hocvan", title: "Q3. Education", type: "single", category: "Background", options: ["High school or vocational", "College diploma", "University degree or higher"], field: "education" },
+  { id: "giadinh", title: "Q3A. Family status", type: "single", category: "Background", options: ["Single", "Married, no children", "Has children"], field: "marital_status" },
+  { id: "dichuyen", title: "Q4. Travel time to the store", type: "single", category: "Background", options: ["Under 15 minutes", "15 to 30 minutes", "31 to 45 minutes", "46 to 60 minutes", "Over 60 minutes"], field: "commute_time" },
+  { id: "kinhnghiem", title: "Q5. Earlier sales experience", type: "single", category: "Background", options: ["None, first sales job", "Yes, under 1 year", "Yes, 1 to 3 years", "Over 3 years"], field: "sales_experience" },
+  { id: "lydo", title: "Q6. Reasons for joining", type: "multi", category: "Joining and training", options: ["Good pay", "Large, trusted brand", "Likes the products and meeting customers", "Professional workplace", "Close to home", "No degree needed"], field: "reason_join" },
+  { id: "kyvong", title: "Q7. The job matches what I expected", type: "single", category: "Joining and training", options: ["Strongly disagree", "Disagree", "Neutral", "Agree", "Strongly agree"], field: "job_expectation" },
+  { id: "daotao", title: "Q8. Usefulness of onboarding", type: "single", category: "Joining and training", options: ["Far from the real job", "Rarely useful on the job", "Sometimes useful on the job", "Matches the real job"], field: "training_usefulness" },
+  { id: "hotro", title: "Q9A. Someone can always help during a shift", type: "single", category: "Work and managers", options: ["Strongly disagree", "Disagree", "Neutral", "Agree", "Strongly agree"], field: "support_in_shift" },
+  { id: "qlcomat", title: "Q9B. Managers are present and involved", type: "single", category: "Work and managers", options: ["Strongly disagree", "Disagree", "Neutral", "Agree", "Strongly agree"], field: "manager_presence" },
+  { id: "phananh", title: "Q10. Comfortable raising issues with managers", type: "single", category: "Work and managers", options: ["Strongly disagree", "Disagree", "Neutral", "Agree", "Strongly agree"], field: "comfortable_feedback" },
+  { id: "muckpi", title: "Q11. Current target level", type: "single", category: "Targets and pay", options: ["Too high, very hard to reach", "A bit high, but possible", "About right", "Fairly easy"], field: "kpi_level" },
+  { id: "apluckpi", title: "Q12. Pressure from targets affecting reviews or transfers", type: "single", category: "Targets and pay", options: ["Strongly disagree", "Disagree", "Neutral", "Agree", "Strongly agree"], field: "kpi_pressure" },
+  { id: "thunhap", title: "Q13. Pay reflects the effort", type: "single", category: "Targets and pay", options: ["Strongly disagree", "Disagree", "Neutral", "Agree", "Strongly agree"], field: "income_worth" },
+  { id: "sansangdt", title: "Q14. Willing to make time for training and tests", type: "single", category: "Targets and pay", options: ["Strongly disagree", "Disagree", "Neutral", "Agree", "Strongly agree"], field: "training_readiness" },
+  { id: "phucloi", title: "Q15. Most valued benefits", type: "multi", category: "Benefits and conditions", options: ["Holiday and target bonuses", "Health insurance", "Company anniversary bonus", "Paid leave", "Free uniform", "Travel or meal allowance", "Maternity benefits"], field: "satisfied_benefit" },
+  { id: "nghicom", title: "Q16. Meal breaks are long enough", type: "single", category: "Benefits and conditions", options: ["Strongly disagree", "Disagree", "Neutral", "Agree", "Strongly agree"], field: "lunch_time" },
+  { id: "saugiolam", title: "Q17. Enough time and energy after work", type: "single", category: "Benefits and conditions", options: ["Hard to manage, affects my life a lot", "Sometimes inconvenient", "Mostly fine", "Works very well"], field: "after_work_energy" },
+  { id: "giadinhhotro", title: "Q18. Support from family", type: "single", category: "Benefits and conditions", options: ["Strongly disagree", "Disagree", "Neutral", "Agree", "Strongly agree"], field: "family_support" },
+  { id: "dongluc", title: "Q19. Reasons to keep going", type: "multi", category: "Motivation and future", options: ["Pay and bonuses", "Work environment", "Brand image", "Gaining experience", "Promotion prospects", "Friendly coworkers"], field: "motivation" },
+  { id: "khokhan", title: "Q20. Common daily difficulties", type: "multi", category: "Motivation and future", options: ["Difficult customers or complaints", "Reaching targets at month end", "Serving customers all shift without a pause", "Regular product knowledge tests", "Remembering hundreds of products"], field: "daily_difficulties" },
+  { id: "q21", title: "Q21. The one change people want most", type: "multi", category: "Motivation and future", options: ["No comment, or satisfied", "More flexible shifts", "Clearer targets and bonus rules", "More reliable computers and equipment"], field: "wanted_change" }
+];
+
+// Color schemes
+const C = {
+  bg: "#F0F4FA",
+  ink: "#0D1F3C",
+  burg: "#1A3A6B",
+  gold: "#E6B800",
+  goldDeep: "#C8950A",
+  slate: "#B8C8DC",
+  slateLine: "#8FA3C0"
+};
+
+const DONUT_COLORS = [
+  '#1A3A6B', 
+  '#E6B800', 
+  '#1F4A89', // Deeper Blue
+  '#C8950A', // Deep Gold
+  '#2B5FA3', // Medium Blue
+  '#F5CC30', // Bright Gold
+  '#8FA3C0', // Soft Blue-Gray
+  '#0D5C96', // Steel Blue
+  '#A0B8D8'  // Light Blue
+];
+
+// State
+let activeFilters = {
+  gender: [],
+  age: [],
+  marital_status_custom: [],
+  has_children_custom: [],
+  tenure: [],
+  education: [],
+  sales_experience: []
+};
+
+let curCat = "All";
+let compare = true;
+const charts = {};
+const chartTypes = {}; // holds the user preference ('donut' or 'bar') for each question id
+
+// Initialize chartType preferences
+QUESTIONS.forEach(q => {
+  chartTypes[q.id] = q.type === "single" ? "donut" : "bar";
+});
+
+const categories = ["All", ...Array.from(new Set(QUESTIONS.map(q => q.category)))];
+
+Chart.register(ChartDataLabels);
+Chart.defaults.font.family = "'Be Vietnam Pro',sans-serif";
+Chart.defaults.font.size = 11.5;
+Chart.defaults.color = "#5A6A84";
+
+function shorten(s) {
+  return s.length > 28 ? s.slice(0, 27) + "…" : s;
+}
+
+// Mobile Drawer toggle
+function toggleSidebar() {
+  const sidebar = document.getElementById("sidebarContent");
+  sidebar.classList.toggle("show");
+}
+
+// Add / Remove Filters
+function toggleFilter(chk) {
+  const key = chk.getAttribute("data-filter");
+  const val = chk.value;
+  if (chk.checked) {
+    if (!activeFilters[key].includes(val)) {
+      activeFilters[key].push(val);
+    }
+  } else {
+    activeFilters[key] = activeFilters[key].filter(v => v !== val);
+  }
+  onFiltersChanged();
+}
+
+function removeFilter(key, val) {
+  // uncheck DOM element
+  const chk = document.querySelector(`.sidebar input[data-filter="${key}"][value="${val}"]`);
+  if (chk) chk.checked = false;
+  activeFilters[key] = activeFilters[key].filter(v => v !== val);
+  onFiltersChanged();
+}
+
+function resetFilters() {
+  // Reset activeFilters object
+  for (const k in activeFilters) {
+    activeFilters[k] = [];
+  }
+  // Uncheck all in sidebar
+  document.querySelectorAll('.sidebar input[type="checkbox"]').forEach(chk => chk.checked = false);
+  onFiltersChanged();
+}
+
+function getActiveFiltersCount() {
+  let count = 0;
+  for (const k in activeFilters) {
+    count += activeFilters[k].length;
+  }
+  return count;
+}
+
+function onFiltersChanged() {
+  // Update mobile badge
+  document.getElementById("activeFilterCount").textContent = getActiveFiltersCount();
+  
+  // Render active tags list
+  renderActiveTags();
+
+  // Re-run filter on data & render dashboard
+  renderAll();
+}
+
+function renderActiveTags() {
+  const container = document.getElementById("activeTagsContainer");
+  // clear old tags (except the label)
+  const lbl = container.querySelector(".active-tags-lbl");
+  container.innerHTML = "";
+  container.appendChild(lbl);
+  
+  let hasFilters = false;
+  
+  const labelMap = {
+    gender: "Gender",
+    age: "Age",
+    marital_status_custom: "Marital status",
+    has_children_custom: "Children",
+    tenure: "Time in the job",
+    education: "Education",
+    sales_experience: "Experience"
+  };
+  
+  for (const key in activeFilters) {
+    activeFilters[key].forEach(val => {
+      hasFilters = true;
+      const pill = document.createElement("span");
+      pill.className = "tag-pill";
+      pill.innerHTML = `<strong>${labelMap[key] || key}:</strong> ${val} <button onclick="removeFilter('${key}', '${val}')">✕</button>`;
+      container.appendChild(pill);
+    });
+  }
+  
+  container.style.display = hasFilters ? "flex" : "none";
+}
+
+// Apply active filters on raw data
+function getFilteredData() {
+  return RAW_DATA.filter(row => {
+    if (activeFilters.gender.length > 0 && !activeFilters.gender.includes(row.gender)) return false;
+    if (activeFilters.age.length > 0 && !activeFilters.age.includes(row.age)) return false;
+    if (activeFilters.tenure.length > 0 && !activeFilters.tenure.includes(row.tenure)) return false;
+    if (activeFilters.education.length > 0 && !activeFilters.education.includes(row.education)) return false;
+    if (activeFilters.sales_experience.length > 0 && !activeFilters.sales_experience.includes(row.sales_experience)) return false;
+    
+    // Custom marital mapping
+    if (activeFilters.marital_status_custom.length > 0) {
+      const isMarried = row.marital_status === "Married, no children" || row.marital_status === "Has children";
+      const mapped = isMarried ? "Married" : "Not married";
+      if (!activeFilters.marital_status_custom.includes(mapped)) return false;
+    }
+    
+    // Custom has children mapping
+    if (activeFilters.has_children_custom.length > 0) {
+      const hasKids = row.marital_status === "Has children";
+      const mapped = hasKids ? "With children" : "No children";
+      if (!activeFilters.has_children_custom.includes(mapped)) return false;
+    }
+    
+    return true;
+  });
+}
+
+function getQuestionStats(q, dataSet) {
+  const N = dataSet.length;
+  const counts = {};
+  q.options.forEach(opt => counts[opt] = 0);
+
+  if (N === 0) {
+    return { options: q.options, counts: q.options.map(() => 0), total: 0 };
+  }
+
+  if (q.id === "q21") {
+    // Custom mapping logic for Q21 (free text mapping)
+    dataSet.forEach(row => {
+      const val = row[q.field] || "";
+      let matched = false;
+      if (val.includes("More flexible shifts")) {
+        counts["More flexible shifts"]++;
+        matched = true;
+      }
+      if (val.includes("Clearer targets and bonus rules")) {
+        counts["Clearer targets and bonus rules"]++;
+        matched = true;
+      }
+      if (val.includes("More reliable computers and equipment")) {
+        counts["More reliable computers and equipment"]++;
+        matched = true;
+      }
+      
+      if (!matched) {
+        counts["No comment, or satisfied"]++;
+      }
+    });
+  } else if (q.type === "multi") {
+    dataSet.forEach(row => {
+      const val = row[q.field] || "";
+      q.options.forEach(opt => {
+        if (val.includes(opt)) {
+          counts[opt]++;
+        }
+      });
+    });
+  } else {
+    // single choice exact match
+    dataSet.forEach(row => {
+      const val = (row[q.field] || "").trim();
+      const matched = q.options.find(opt => opt.trim() === val);
+      if (matched) {
+        counts[matched]++;
+      }
+    });
+  }
+
+  return {
+    options: q.options,
+    counts: q.options.map(opt => counts[opt]),
+    total: N
+  };
+}
+
+function buildCats() {
+  const el = document.getElementById("cats");
+  el.innerHTML = "";
+  categories.forEach(c => {
+    const b = document.createElement("button");
+    b.className = "cat" + (c === curCat ? " active" : "");
+    b.textContent = c;
+    b.onclick = () => {
+      curCat = c;
+      buildCats();
+      renderAll();
+    };
+    el.appendChild(b);
+  });
+}
+
+function toggleCompare() {
+  compare = !compare;
+  document.getElementById("cmpToggle").classList.toggle("on", compare);
+  renderAll();
+}
+
+function buildBanner(filteredN) {
+  const bn = document.getElementById("banner");
+  const totalN = RAW_DATA.length;
+  
+  if (getActiveFiltersCount() === 0) {
+    bn.style.display = "none";
+    return;
+  }
+  
+  bn.style.display = "flex";
+  
+  const percent = totalN ? ((filteredN / totalN) * 100).toFixed(1) : 0;
+  
+  let labelParts = [];
+  for (const key in activeFilters) {
+    if (activeFilters[key].length > 0) {
+      labelParts.push(`${activeFilters[key].join(", ")}`);
+    }
+  }
+  const selectedText = labelParts.join(" & ");
+  
+  bn.innerHTML = `
+    <div style="flex-grow:1;">
+      <div class="big">Selected group: ${selectedText}</div>
+      <div class="meta">Showing <strong>${filteredN}</strong> / ${totalN} people (${percent}% of the sample) ${compare ? ", compared with everyone" : ""}</div>
+    </div>
+    ${filteredN < 15 ? '<span class="smallwarn">⚠️ Small group (n&lt;15): treat these results with caution</span>' : ''}
+  `;
+}
+
+function toggleChartType(qid, type) {
+  chartTypes[qid] = type;
+  // recreate this chart
+  const card = document.querySelector(`.card[data-qid="${qid}"]`);
+  if (card) {
+    const cv = card.querySelector("canvas");
+    const q = QUESTIONS.find(qi => qi.id === qid);
+    const filteredData = getFilteredData();
+    const stats = getQuestionStats(q, filteredData);
+    
+    // Toggle active classes on buttons
+    card.querySelectorAll(".chart-toggle-control button").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-type") === type);
+    });
+    
+    drawChart(cv, q, stats, type);
+  }
+}
+
+function renderAll() {
+  const grid = document.getElementById("grid");
+  
+  // Clean old charts
+  Object.values(charts).forEach(c => c.destroy());
+  for (const k in charts) delete charts[k];
+  
+  grid.innerHTML = "";
+  
+  const filteredData = getFilteredData();
+  const n = filteredData.length;
+  
+  // Update header count
+  document.getElementById("totNum").textContent = n;
+  
+  buildBanner(n);
+
+  const qs = QUESTIONS.filter(q => curCat === "All" || q.category === curCat);
+  
+  qs.forEach(q => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.setAttribute("data-qid", q.id);
+    
+    const isMulti = q.type === "multi";
+    const currentType = chartTypes[q.id];
+    
+    // Build segment control if single choice
+    let toggleHtml = "";
+    if (!isMulti) {
+      toggleHtml = `
+        <div class="chart-toggle-control">
+          <button class="${currentType === 'donut' ? 'active' : ''}" data-type="donut" onclick="toggleChartType('${q.id}', 'donut')">Donut</button>
+          <button class="${currentType === 'bar' ? 'active' : ''}" data-type="bar" onclick="toggleChartType('${q.id}', 'bar')">Bars</button>
+        </div>
+      `;
+    }
+
+    card.innerHTML = `
+      <div class="card-header">
+        <div class="card-title-area">
+          <span class="tag">${q.category}</span>
+          <h3>${q.title}</h3>
+          <div class="sub">n = <b>${n}</b> people ${isMulti ? "(% of the group who chose each answer)" : ""}</div>
+        </div>
+        ${toggleHtml}
+      </div>
+      <div class="cv"><canvas></canvas></div>
+    `;
+    
+    grid.appendChild(card);
+    
+    const cv = card.querySelector("canvas");
+    
+    // Adjust height based on selection
+    let h = 260; // Default height
+    if (currentType === "bar") {
+      h = Math.max(180, q.options.length * 36 + 54);
+    }
+    cv.parentElement.style.height = h + "px";
+    
+    const stats = getQuestionStats(q, filteredData);
+    drawChart(cv, q, stats, currentType);
+  });
+}
+
+function drawChart(cv, q, stats, cType) {
+  if (charts[q.id]) {
+    charts[q.id].destroy();
+    delete charts[q.id];
+  }
+
+  const labels = stats.options.map(shorten);
+  const fullOptions = stats.options;
+  const gN = stats.total;
+  const allData = getQuestionStats(q, RAW_DATA);
+  const allN = allData.total;
+
+  if (cType === "donut") {
+    // Donut chart logic (Only active filtered group shown)
+    const datasets = [{
+      data: stats.counts,
+      backgroundColor: DONUT_COLORS.slice(0, q.options.length),
+      borderWidth: 1.5,
+      borderColor: '#fff',
+      _den: gN
+    }];
+
+    charts[q.id] = new Chart(cv, {
+      type: "doughnut",
+      data: { labels, datasets },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: "60%",
+        plugins: {
+          legend: {
+            display: true,
+            position: "right",
+            labels: {
+              boxWidth: 10,
+              boxHeight: 10,
+              font: { size: 10 },
+              usePointStyle: true,
+              padding: 10
+            }
+          },
+          tooltip: {
+            callbacks: {
+              title: (it) => fullOptions[it[0].dataIndex],
+              label: (it) => {
+                const val = it.raw;
+                const pct = gN ? ((val / gN) * 100).toFixed(1) : 0;
+                return `Selected group: ${val} people (${pct}%)`;
+              }
+            }
+          },
+          datalabels: {
+            anchor: "center",
+            align: "center",
+            color: "#fff",
+            font: { size: 10.5, weight: "700" },
+            formatter: (v, ctx) => {
+              if (v === 0) return "";
+              const pct = gN ? Math.round((v / gN) * 100) : 0;
+              return pct > 6 ? `${pct}%` : ""; // only draw if slice size > 6%
+            }
+          }
+        }
+      }
+    });
+
+  } else {
+    // Bar chart logic (Can display group and All comparison)
+    const datasets = [];
+    
+    // Dataset 1: Filtered Group
+    datasets.push({
+      label: getActiveFiltersCount() > 0 ? "Selected group" : "Everyone",
+      data: stats.counts,
+      backgroundColor: C.gold,
+      borderColor: C.goldDeep,
+      borderWidth: 1,
+      borderRadius: 4,
+      barPercentage: 0.86,
+      categoryPercentage: 0.82,
+      _den: gN
+    });
+    
+    // Dataset 2: All Data (Only when compare is active and there's a filter active)
+    if (compare && getActiveFiltersCount() > 0) {
+      datasets.push({
+        label: "Everyone (N=120)",
+        data: allData.counts,
+        backgroundColor: "rgba(154,161,172,.32)",
+        borderColor: C.slateLine,
+        borderWidth: 1,
+        borderRadius: 4,
+        barPercentage: 0.86,
+        categoryPercentage: 0.82,
+        _den: allN
+      });
+    }
+
+    charts[q.id] = new Chart(cv, {
+      type: "bar",
+      data: { labels, datasets },
+      options: {
+        indexAxis: "y",
+        responsive: true,
+        maintainAspectRatio: false,
+        layout: { padding: { right: 54, left: 2 } },
+        scales: {
+          x: {
+            display: false,
+            grid: { display: false },
+            suggestedMax: Math.max(...datasets.flatMap(d => d.data)) * 1.15 + 0.5
+          },
+          y: {
+            grid: { display: false },
+            ticks: {
+              font: { size: 11 },
+              color: C.ink,
+              autoSkip: false
+            }
+          }
+        },
+        plugins: {
+          legend: {
+            display: compare && getActiveFiltersCount() > 0,
+            position: "bottom",
+            labels: {
+              boxWidth: 11,
+              boxHeight: 11,
+              font: { size: 11 },
+              usePointStyle: true,
+              padding: 12
+            }
+          },
+          tooltip: {
+            callbacks: {
+              title: (it) => fullOptions[it[0].dataIndex],
+              label: (it) => {
+                const den = it.dataset._den;
+                const v = it.raw;
+                const pct = den ? ((v / den) * 100).toFixed(1) : 0;
+                return `${it.dataset.label}: ${v} people (${pct}%)`;
+              }
+            }
+          },
+          datalabels: {
+            anchor: "end",
+            align: "end",
+            clamp: true,
+            color: (ctx) => ctx.datasetIndex === 0 ? C.burg : "#7d828b",
+            font: (ctx) => ({ size: 10, weight: ctx.datasetIndex === 0 ? "700" : "600" }),
+            formatter: (v, ctx) => {
+              const den = ctx.dataset._den;
+              if (v === 0) return "";
+              const pct = den ? Math.round((v / den) * 100) : 0;
+              return `${v} (${pct}%)`;
+            }
+          }
+        }
+      }
+    });
+  }
+}
+
+// Initial load
+buildCats();
+renderAll();
+</script>
+<script src="../assets/nav.js"></script>
+</body>
+</html>

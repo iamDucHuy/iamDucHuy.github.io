@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NYC restaurant inspection dashboard | Nguyen Duc Huy</title>
+<meta name="description" content="Explore New York City restaurant inspection scores by year, borough, and cuisine.">
+<meta property="og:title" content="NYC restaurant inspection dashboard | Nguyen Duc Huy">
+<meta property="og:description" content="Explore New York City restaurant inspection scores by year, borough, and cuisine.">
+<meta property="og:type" content="website">
+<link rel="alternate" hreflang="vi" href="../vi/projects/nyc-restaurants.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'%3E%3Cpath fill='%230B5F6B' d='M0 0h4v4H0z'/%3E%3Cpath fill='%23E9B777' d='M2 2h2v2H2z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap top"><a class="name" href="../index.html">Nguyen Duc Huy</a>
+<div class="right"><nav aria-label="Main"><a href="../index.html#projects">Projects</a><a href="../index.html#skills">Skills</a><a href="../index.html#about">About</a><a href="../assets/Nguyen-Duc-Huy-CV.pdf">CV (PDF)</a></nav><div class="lang" role="group" aria-label="Language"><span aria-current="true">EN</span><a href="../vi/projects/nyc-restaurants.html" lang="vi" hreflang="vi" data-lang title="Tiếng Việt">VI</a></div></div></header>
+<div class="backbar"><div class="wrap"><a class="back" href="../index.html#projects" data-back><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg><span>Back</span></a></div></div>
+<main id="main">
+
+<div class="wrap case"><h1>NYC restaurant inspections</h1><p class="lead">Inspectors add points for every violation they find, so a lower score is better. Choose a borough on the map or use the filters to see how scores compare.</p></div>
+<div class="dash"><div class="wrap">
+<div class="ctrl"><label for="fy">Year<select id="fy"></select></label><label for="fc">Cuisine<select id="fc"></select></label><label for="fb">Borough<select id="fb"></select></label><button id="reset" type="button">Clear filters</button></div>
+<p class="sum" id="sum" aria-live="polite"></p>
+<div class="gridd">
+<div><h2>Average score by borough</h2><p class="sub">Darker means a higher, worse score. Shades compare the five boroughs with each other, and the gaps are often small.</p><svg id="map" class="map" role="group" aria-label="Map of the five boroughs"></svg></div>
+<div><h2>Average score by cuisine</h2><p class="sub">The amber line is the average for all cuisines. Groups under 30 inspections are hidden.</p><div id="cui"></div></div>
+<div><h2>Share of inspections in each score range</h2><p class="sub">The city’s A, B, and C cut-offs.</p><div class="bands" id="bands"></div><div class="leg" id="leg"></div></div>
+<div><h2>Most common violations</h2><p class="sub">Select a code to read what it means. The ten codes are the most common across the whole period.</p><div id="vio"></div></div>
+</div></div></div>
+<div class="band"><div class="wrap text">
+<section><h2>What the data shows</h2><div><ul><li>About 65% of inspections scored in the A range.</li><li>Boroughs are close together. Average scores run from 14.1 in the Bronx to 15.3 in Staten Island.</li><li>Cuisines differ more. Donut shops average 10.6 points, against 16.1 for Latin American restaurants.</li><li>The most common violation is about equipment and surfaces that are hard to clean, not about food itself.</li></ul></div></section>
+<section><h2>How we built it</h2><div><p>This was a team project for my data visualization course. The original is a Streamlit app in Python. It cleans about 400,000 violation records with pandas, joins them to borough boundaries with GeoPandas, and draws the charts with Plotly and the map with Folium.</p><p>This page is a rebuilt web version. The raw file has one row per violation, so each inspection is counted once here. Without that step, restaurants with many violations would pull the averages up.</p></div></section>
+<section><h2>A lesson on misleading charts</h2><div><p>The Streamlit app also includes a cuisine chart with a cut-off axis, placed next to the full score distribution. Small gaps look huge in the first chart and ordinary in the second. That is why the bars on this page start at zero.</p></div></section>
+<section><h2>Source</h2><div><p>New York City Department of Health restaurant inspection results, published on NYC Open Data. This page covers scored inspections from January 2014 to August 2017.</p></div></section>
+</div></div><div class="wrap next"><a href="../index.html#projects">All projects</a><a href="datathon.html">Next: VinUni Datathon</a></div>
+</main>
+<footer class="foot"><div class="wrap"><h2>Get in touch</h2><ul><li><a href="tel:+84388680857">0388 680 857</a></li><li><a href="mailto:ndhuy1807@gmail.com">ndhuy1807@gmail.com</a></li><li><a href="https://www.linkedin.com/in/duchuy1807/">LinkedIn</a></li><li><a href="https://github.com/iamDucHuy">GitHub</a></li></ul></div></footer>
+<script src="../assets/nyc-data.js"></script><script src="../assets/nyc.js"></script><script src="../assets/nav.js"></script>
+</body>
+</html>
