@@ -135,11 +135,15 @@ details.v .row{grid-template-columns:3rem minmax(0,1fr) 4.5rem;padding:.6rem 0}
 .lang>*{padding:.4rem .75rem;min-width:2.75rem;text-align:center;text-decoration:none;color:var(--teal)}
 .lang [aria-current]{background:var(--teal);color:#fff}
 .lang a:hover{background:var(--pale);color:var(--teal-deep)}
-.backbar{position:sticky;top:0;z-index:5;background:var(--ground);border-bottom:1px solid var(--line)}
+.bar-top{position:sticky;top:0;z-index:5;background:var(--ground);border-bottom:1px solid transparent}
+.bar-top.on,.bar-top:has(.backbar){border-color:var(--line)}
+html{scroll-padding-top:86px}
 .back{display:inline-flex;align-items:center;gap:.6rem;min-height:3rem;padding-right:.8rem;font-weight:500;text-decoration:none;color:var(--teal)}
 .case{padding-top:3rem}
-[id]{scroll-margin-top:4rem}
-@media print{.backbar,.lang{display:none}}
+@media(max-width:600px){html{scroll-padding-top:100px}
+.top{padding:.7rem 0 .5rem;gap:.45rem 1rem}.top .right{display:contents}.top .lang{order:1}
+.top nav{order:2;flex:1 0 100%;flex-wrap:nowrap;justify-content:space-between;gap:.5rem;font-size:clamp(.85rem,4vw,1rem);white-space:nowrap}}
+@media print{.bar-top{position:static}.backbar,.lang{display:none}}
 /* motion: only when the visitor hasn't asked for reduced motion */
 .top nav a{position:relative}
 .top nav a::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--amber);transform:scaleX(0);transform-origin:left}
@@ -150,6 +154,7 @@ h1 .w{display:inline-block}
 @media(prefers-reduced-motion:no-preference){
 @view-transition{navigation:auto}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+.bar-top{transition:border-color .2s}
 :root{--ease:cubic-bezier(.2,.7,.2,1);interpolate-size:allow-keywords}
 @keyframes rise{from{opacity:0;transform:translateY(.45em)}}
 @keyframes appear{from{opacity:0}}
