@@ -12,7 +12,7 @@ document.querySelectorAll('.quilt').forEach(q=>{
  for(const y in D){h+=`<tr><th scope="row">${y}</th>`;for(let i=0;i<12;i++){const v=D[y][i];
   if(v==null){h+='<td class="none"></td>';continue}
   const c=col(v),dark=(c[0]*.3+c[1]*.59+c[2]*.11)<135;
-  h+=`<td data-v="${v}" data-y="${y}" data-m="${i}" style="background:rgb(${c});color:${dark?'#fff':'#10272B'}"><span>${num(v)}</span></td>`}h+='</tr>'}
+  h+=`<td data-v="${v}" data-y="${y}" data-m="${i}" style="--m:${i};background:rgb(${c});color:${dark?'#fff':'#10272B'}"><span>${num(v)}</span></td>`}h+='</tr>'}
  t.innerHTML=h+'</tbody>';
  if(!cap)return;
  const show=e=>{const c=e.target.closest('td[data-v]');t.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));

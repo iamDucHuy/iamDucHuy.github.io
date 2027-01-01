@@ -140,3 +140,45 @@ details.v .row{grid-template-columns:3rem minmax(0,1fr) 4.5rem;padding:.6rem 0}
 .case{padding-top:3rem}
 [id]{scroll-margin-top:4rem}
 @media print{.backbar,.lang{display:none}}
+/* motion: only when the visitor hasn't asked for reduced motion */
+.top nav a{position:relative}
+.top nav a::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--amber);transform:scaleX(0);transform-origin:left}
+.top nav a:hover{border-color:transparent}
+.top nav a:hover::after,.top nav a:focus-visible::after{transform:scaleX(1)}
+.shot{overflow:hidden}
+h1 .w{display:inline-block}
+@media(prefers-reduced-motion:no-preference){
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+:root{--ease:cubic-bezier(.2,.7,.2,1);interpolate-size:allow-keywords}
+@keyframes rise{from{opacity:0;transform:translateY(.45em)}}
+@keyframes appear{from{opacity:0}}
+@keyframes grow{from{transform:scaleX(0)}}
+h1 .w{animation:rise .6s var(--ease) backwards;animation-delay:calc(var(--i)*70ms)}
+.hero .lead,.case .lead{animation:rise .6s var(--ease) .28s backwards}
+.hero .btns,.case .btns{animation:rise .6s var(--ease) .38s backwards}
+.hero .quilt td[data-v]{animation:appear .5s ease-out backwards;animation-delay:calc(var(--m,0)*45ms + 150ms)}
+.rv{opacity:0;transform:translateY(18px)}
+.rv.in{opacity:1;transform:none;transition:opacity .6s ease-out var(--d,0ms),transform .6s var(--ease) var(--d,0ms)}
+.pair .bar i{transform-origin:left}
+.pair.wait .bar i{transform:scaleX(0)}
+.pair.go .bar i{transition:transform .8s var(--ease) .25s}
+.row .t i{transform-origin:left;animation:grow .45s var(--ease)}
+.map path{transition:fill .3s,stroke .15s}
+a,.btn,.lang a,.ctrl select,.ctrl button{transition:color .18s,background-color .18s,border-color .18s,transform .18s var(--ease)}
+.top nav a::after{transition:transform .25s var(--ease)}
+.shot img,.shot .pair{transition:transform .45s var(--ease)}
+.quilt td{transition:box-shadow .12s}
+.skills tbody tr{transition:background-color .18s}
+.back svg{transition:transform .2s var(--ease)}
+details.v::details-content{height:0;overflow:clip;transition:height .25s var(--ease),content-visibility .25s allow-discrete}
+details.v[open]::details-content{height:auto}
+@media(hover:hover){
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:none}
+.shot:hover img,.shot:hover .pair{transform:scale(1.015)}
+.skills tbody tr:hover{background:var(--pale)}
+.back:hover svg{transform:translateX(-4px)}
+}}
+/* hold the chart's space until quilt.js fills it, so nothing jumps */
+.quilt table:empty{display:block;height:calc(11*clamp(1.35rem,3.1vw,2.35rem) + 60px)}
+@media(max-width:860px){.quilt table:empty{height:calc(11*clamp(1.35rem,3.1vw,2.35rem) + 45px)}}
